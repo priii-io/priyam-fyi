@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --notes-bg: #1c1c1e;
+  --notes-sidebar: #202022;
+  --notes-card: #2c2c2e;
+  --notes-card-hover: #353538;
+  --notes-border: rgba(255, 255, 255, 0.08);
+  --notes-accent: #eab308;
+  --notes-accent-hover: #facc15;
+  --notes-active-bg: rgba(234, 179, 8, 0.18);
+  --notes-ink: #f5f5f7;
+  --notes-body: #e5e5ea;
+  --notes-muted: #98989d;
+  --notes-faint: #7d7d82;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--notes-bg);
+  color: var(--notes-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle Apple-style scrollbars on desktop */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}

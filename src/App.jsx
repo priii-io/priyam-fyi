@@ -1,0 +1,481 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ALL_NOTE_IDS, FOLDERS, NOTES, noteMatchesQuery } from './data/notesData'
+
+const DEFAULT_NOTE_ID = 'start-here'
+
+function getInitialNoteId() {
+  if (typeof window === 'undefined') return DEFAULT_NOTE_ID
+  const hash = window.location.hash.replace(/^#/, '').trim()
+  if (hash && NOTES[hash]) return hash
+  return DEFAULT_NOTE_ID
+}
+
+function FolderIcon({ open }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      className="w-[15px] h-[15px] shrink-0 text-[#EAB308]"
+      aria-hidden="true"
+    >
+      {open ? (
+        <path
+          d="M2.5 5.5A1.75 1.75 0 0 1 4.25 3.75h3.58c.46 0 .9.18 1.23.51l.93.94h5.76A1.75 1.75 0 0 1 17.5 6.95v7.3A1.75 1.75 0 0 1 15.75 16H4.25A1.75 1.75 0 0 1 2.5 14.25v-8.75Z"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+      ) : (
+        <path
+          d="M2.5 5.5A1.75 1.75 0 0 1 4.25 3.75h3.58c.46 0 .9.18 1.23.51l.93.94h5.76A1.75 1.75 0 0 1 17.5 6.95v7.3A1.75 1.75 0 0 1 15.75 16H4.25A1.75 1.75 0 0 1 2.5 14.25v-8.75Z"
+          fill="currentColor"
+          fillOpacity="0.18"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+      )}
+    </svg>
+  )
+}
+
+function ChevronIcon({ open }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      className={`w-3 h-3 text-[#7D7D82] transition-transform duration-150 ${
+        open ? 'rotate-90' : ''
+      }`}
+      aria-hidden="true"
+    >
+      <path
+        d="M6 3.5L10.5 8L6 12.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function SearchIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      className="w-3.5 h-3.5 text-[#8E8E93] shrink-0"
+      aria-hidden="true"
+    >
+      <circle cx="7" cy="7" r="4.75" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M10.75 10.75L13.75 13.75"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function BackChevron() {
+  return (
+    <svg
+      viewBox="0 0 12 20"
+      fill="none"
+      className="w-[11px] h-[18px] shrink-0"
+      aria-hidden="true"
+    >
+      <path
+        d="M10 2L2 10L10 18"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+const PORTFOLIO_BASE = 'https://priyamtahabilder.in'
+const SPOTIFY_PLAYLIST_BASE = 'https://open.spotify.com/playlist'
+
+function InlineParts({ parts, onSelectNote }) {
+  return parts.map((part, idx) => {
+    const resolvedHref = part.portfolioHash
+      ? `${PORTFOLIO_BASE}/#${part.portfolioHash}`
+      : part.spotifyPlaylistId
+        ? `${SPOTIFY_PLAYLIST_BASE}/${part.spotifyPlaylistId}`
+        : part.href
+    if (resolvedHref) {
+      const isExternal = resolvedHref.startsWith('http')
+      return (
+        <a
+          key={idx}
+          href={resolvedHref}
+          target={isExternal ? '_blank' : undefined}
+          rel={isExternal ? 'noreferrer' : undefined}
+          className="text-[#EAB308] hover:text-[#FACC15] hover:underline underline-offset-4 decoration-[#EAB308]/50 transition-colors"
+        >
+          {part.text}
+        </a>
+      )
+    }
+    if (part.noteId) {
+      return (
+        <button
+          key={idx}
+          type="button"
+          onClick={() => onSelectNote(part.noteId)}
+          className="text-[#EAB308] hover:text-[#FACC15] hover:underline underline-offset-4 decoration-[#EAB308]/50 cursor-pointer transition-colors"
+        >
+          {part.text}
+        </button>
+      )
+    }
+    return <span key={idx}>{part.text}</span>
+  })
+}
+
+function NoteContent({ note, onSelectNote }) {
+  return (
+    <article className="w-full max-w-[660px] mx-auto px-5 sm:px-10 pt-3 sm:pt-8 pb-24">
+      <div className="text-center text-[12px] text-[#7D7D82] mb-5 select-none">
+        {note.timestamp}
+      </div>
+
+      <h1 className="flex items-center gap-2.5 text-[28px] sm:text-[32px] font-bold tracking-[-0.025em] leading-[1.18] text-[#F5F5F7] mb-5">
+        <span aria-hidden="true" className="text-[26px] sm:text-[30px] leading-none">
+          {note.emoji}
+        </span>
+        <span>{note.title}</span>
+      </h1>
+
+      <div className="space-y-4 text-[15.5px] sm:text-[16px] leading-[1.62] text-[#E5E5EA]">
+        {note.blocks.map((block, idx) => {
+          if (block.type === 'meta') {
+            return (
+              <p key={idx} className="text-[13.5px] text-[#98989D] -mt-2 mb-5">
+                <InlineParts parts={block.parts} onSelectNote={onSelectNote} />
+              </p>
+            )
+          }
+
+          if (block.type === 'h2') {
+            return (
+              <h2
+                key={idx}
+                className="text-[19px] sm:text-[20px] font-bold tracking-[-0.015em] text-[#F5F5F7] pt-3 pb-0.5"
+              >
+                {block.text}
+              </h2>
+            )
+          }
+
+          if (block.type === 'ul') {
+            return (
+              <ul key={idx} className="space-y-2.5 pl-5 list-disc marker:text-[#F5F5F7]">
+                {block.items.map((itemParts, iIdx) => (
+                  <li key={iIdx} className="pl-0.5">
+                    <InlineParts parts={itemParts} onSelectNote={onSelectNote} />
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+
+          return (
+            <p
+              key={idx}
+              className={block.muted ? 'text-[14px] text-[#98989D] pt-2' : ''}
+            >
+              {block.parts ? (
+                <InlineParts parts={block.parts} onSelectNote={onSelectNote} />
+              ) : (
+                block.text
+              )}
+            </p>
+          )
+        })}
+      </div>
+    </article>
+  )
+}
+
+export default function App() {
+  const [activeNoteId, setActiveNoteId] = useState(getInitialNoteId)
+  // On mobile, land directly on the default note (just like Apple Notes shared links)
+  const [mobileView, setMobileView] = useState('note')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [openFolders, setOpenFolders] = useState(() =>
+    Object.fromEntries(FOLDERS.map((f) => [f.id, f.defaultOpen])),
+  )
+  const readerRef = useRef(null)
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const id = getInitialNoteId()
+      setActiveNoteId(id)
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  const selectNote = (noteId) => {
+    if (!NOTES[noteId]) return
+    setActiveNoteId(noteId)
+    setMobileView('note')
+    if (typeof window !== 'undefined') {
+      const nextHash = noteId === DEFAULT_NOTE_ID ? '' : `#${noteId}`
+      window.history.replaceState(null, '', nextHash || window.location.pathname)
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
+    if (readerRef.current) {
+      readerRef.current.scrollTop = 0
+    }
+  }
+
+  const toggleFolder = (folderId) => {
+    setOpenFolders((prev) => ({ ...prev, [folderId]: !prev[folderId] }))
+  }
+
+  const filteredFolders = useMemo(() => {
+    return FOLDERS.map((folder) => ({
+      ...folder,
+      notes: folder.noteIds
+        .map((id) => NOTES[id])
+        .filter((note) => noteMatchesQuery(note, searchQuery)),
+    })).filter((folder) => folder.notes.length > 0)
+  }, [searchQuery])
+
+  const activeNote = NOTES[activeNoteId] || NOTES[DEFAULT_NOTE_ID]
+  const totalNotesCount = ALL_NOTE_IDS.length
+
+  const renderSearchInput = () => (
+    <div className="relative flex items-center gap-2 px-2.5 py-1.5 rounded-[9px] bg-[#2C2C2E] border border-white/[0.06] focus-within:border-[#EAB308]/50 transition-colors">
+      <SearchIcon />
+      <input
+        type="text"
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        placeholder="Search"
+        aria-label="Search notes"
+        className="w-full bg-transparent text-[14px] text-[#F5F5F7] placeholder-[#8E8E93] focus:outline-none"
+      />
+      {searchQuery && (
+        <button
+          type="button"
+          onClick={() => setSearchQuery('')}
+          className="text-[12px] text-[#8E8E93] hover:text-[#F5F5F7] px-1 cursor-pointer"
+          aria-label="Clear search"
+        >
+          ✕
+        </button>
+      )}
+    </div>
+  )
+
+  return (
+    <div className="h-[100dvh] w-full bg-[#1C1C1E] text-[#F5F5F7] flex flex-col md:flex-row overflow-hidden">
+      {/* DESKTOP SIDEBAR (Apple Notes 2-pane layout) */}
+      <aside className="hidden md:flex md:w-[300px] lg:w-[320px] shrink-0 flex-col bg-[#202022] border-r border-white/[0.08] h-full">
+        <div className="px-4 pt-5 pb-3 border-b border-white/[0.06] space-y-3">
+          <div className="flex items-baseline justify-between">
+            <span className="text-[20px] font-bold tracking-[-0.02em] text-[#F5F5F7]">
+              Notes
+            </span>
+            <span className="text-[12px] text-[#8E8E93]">
+              {totalNotesCount} Notes
+            </span>
+          </div>
+          {renderSearchInput()}
+        </div>
+
+        <nav
+          aria-label="Notes folders"
+          className="flex-1 overflow-y-auto px-3 py-3 space-y-4"
+        >
+          {filteredFolders.length === 0 ? (
+            <p className="text-[13px] text-[#8E8E93] px-2 py-4 text-center">
+              No matching notes.
+            </p>
+          ) : (
+            filteredFolders.map((folder) => {
+              const isOpen = searchQuery.trim() ? true : openFolders[folder.id]
+              return (
+                <div key={folder.id} className="space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => toggleFolder(folder.id)}
+                    className="w-full flex items-center gap-1.5 px-2 py-1 text-left rounded-md hover:bg-white/[0.04] transition-colors cursor-pointer"
+                  >
+                    <ChevronIcon open={isOpen} />
+                    <FolderIcon open={isOpen} />
+                    <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#98989D] flex-1">
+                      {folder.label}
+                    </span>
+                    <span className="text-[11px] text-[#6E6E73]">
+                      {folder.notes.length}
+                    </span>
+                  </button>
+
+                  {isOpen && (
+                    <div className="space-y-0.5 pl-2">
+                      {folder.notes.map((note) => {
+                        const isSelected = note.id === activeNote.id
+                        return (
+                          <button
+                            key={note.id}
+                            type="button"
+                            onClick={() => selectNote(note.id)}
+                            className={`w-full text-left px-3 py-2.5 rounded-[10px] transition-colors cursor-pointer ${
+                              isSelected
+                                ? 'bg-[#EAB308]/20'
+                                : 'hover:bg-white/[0.05]'
+                            }`}
+                          >
+                            <div className="flex items-center gap-1.5 text-[14px] font-semibold text-[#F5F5F7] truncate">
+                              <span aria-hidden="true" className="text-[13.5px]">
+                                {note.emoji}
+                              </span>
+                              <span className="truncate">{note.title}</span>
+                            </div>
+                            <div className="flex items-center gap-2 mt-0.5 text-[12px] text-[#8E8E93] truncate">
+                              <span className="shrink-0 text-[#98989D]">
+                                {note.dateShort}
+                              </span>
+                              <span className="truncate text-[#7D7D82]">
+                                {note.preview}
+                              </span>
+                            </div>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
+              )
+            })
+          )}
+        </nav>
+
+        <div className="px-4 py-3 border-t border-white/[0.06] flex items-center justify-between text-[12px] text-[#7D7D82]">
+          <span>priyam.fyi</span>
+          <a
+            href="https://priyamtahabilder.in"
+            target="_blank"
+            rel="noreferrer"
+            className="text-[#EAB308] hover:text-[#FACC15] transition-colors"
+          >
+            cassette deck ↗
+          </a>
+        </div>
+      </aside>
+
+      {/* DESKTOP READING PANE */}
+      <main
+        ref={readerRef}
+        className="hidden md:block flex-1 h-full overflow-y-auto bg-[#1C1C1E]"
+      >
+        <NoteContent note={activeNote} onSelectNote={selectNote} />
+      </main>
+
+      {/* MOBILE VIEW (Authentic iOS Apple Notes flow) */}
+      <div className="flex md:hidden flex-col h-full w-full bg-[#1C1C1E]">
+        {mobileView === 'note' ? (
+          <>
+            <header className="sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-[#1C1C1E]/95 backdrop-blur-md">
+              <button
+                type="button"
+                onClick={() => setMobileView('list')}
+                className="inline-flex items-center gap-1 text-[17px] font-normal text-[#EAB308] active:opacity-70 cursor-pointer"
+              >
+                <BackChevron />
+                <span>Notes</span>
+              </button>
+              <span className="text-[12px] text-[#7D7D82]">priyam.fyi</span>
+            </header>
+            <main className="flex-1 overflow-y-auto">
+              <NoteContent note={activeNote} onSelectNote={selectNote} />
+            </main>
+          </>
+        ) : (
+          <>
+            <header className="sticky top-0 z-20 px-4 pt-5 pb-3 bg-[#1C1C1E]/95 backdrop-blur-md space-y-3">
+              <div className="flex items-baseline justify-between">
+                <h1 className="text-[30px] font-bold tracking-[-0.025em] text-[#F5F5F7]">
+                  Notes
+                </h1>
+                <span className="text-[13px] text-[#8E8E93]">
+                  {totalNotesCount} Notes
+                </span>
+              </div>
+              {renderSearchInput()}
+            </header>
+
+            <main className="flex-1 overflow-y-auto px-4 pt-2 pb-12 space-y-6">
+              {filteredFolders.length === 0 ? (
+                <p className="text-[14px] text-[#8E8E93] text-center py-10">
+                  No matching notes.
+                </p>
+              ) : (
+                filteredFolders.map((folder) => (
+                  <section key={folder.id} className="space-y-2">
+                    <div className="flex items-center gap-1.5 px-1">
+                      <FolderIcon open />
+                      <h2 className="text-[13px] font-semibold uppercase tracking-[0.04em] text-[#98989D]">
+                        {folder.label}
+                      </h2>
+                    </div>
+
+                    <div className="rounded-[12px] bg-[#2C2C2E] overflow-hidden divide-y divide-white/[0.08]">
+                      {folder.notes.map((note) => {
+                        const isSelected = note.id === activeNote.id
+                        return (
+                          <button
+                            key={note.id}
+                            type="button"
+                            onClick={() => selectNote(note.id)}
+                            className={`w-full text-left px-4 py-3 active:bg-white/[0.08] transition-colors cursor-pointer ${
+                              isSelected ? 'bg-[#EAB308]/12' : ''
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 text-[16px] font-semibold text-[#F5F5F7]">
+                              <span aria-hidden="true" className="text-[15px]">
+                                {note.emoji}
+                              </span>
+                              <span className="truncate">{note.title}</span>
+                            </div>
+                            <div className="flex items-center gap-2 mt-0.5 text-[13.5px] text-[#98989D] truncate">
+                              <span className="shrink-0">{note.dateShort}</span>
+                              <span className="truncate text-[#8E8E93]">
+                                {note.preview}
+                              </span>
+                            </div>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </section>
+                ))
+              )}
+
+              <div className="pt-2 text-center text-[13px] text-[#7D7D82]">
+                want the interactive cassette deck?{' '}
+                <a
+                  href="https://priyamtahabilder.in"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#EAB308]"
+                >
+                  priyamtahabilder.in ↗
+                </a>
+              </div>
+            </main>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
