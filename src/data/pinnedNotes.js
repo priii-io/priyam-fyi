@@ -42,17 +42,6 @@ export const PINNED_NOTES = {
           ],
         ],
       },
-      { type: 'h2', text: 'two versions of this site' },
-      {
-        type: 'ul',
-        items: [
-          [{ text: 'priyam.fyi (you are here): fast, readable, zero distractions' }],
-          [
-            { text: 'priyamtahabilder.in', href: PORTFOLIO_URL },
-            { text: ': the full interactive cassette deck portfolio if you want visuals and sound' },
-          ],
-        ],
-      },
       {
         type: 'p',
         muted: true,
