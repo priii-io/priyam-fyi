@@ -13,7 +13,7 @@ export const PINNED_NOTES = {
       { type: 'p', text: "hi, i'm priyam." },
       {
         type: 'p',
-        text: 'founding growth generalist at stimuler, based in bengaluru. this is the plain-text version of my corner on the internet: no animations, no audio, just notes.',
+        text: 'founding growth generalist at stimuler, based in bengaluru.',
       },
       { type: 'h2', text: 'what i do' },
       {
