@@ -6,12 +6,12 @@ export const WORK_NOTES = {
     title: 'stimuler',
     dateShort: 'Jun 2026 - Present',
     timestamp: 'June 2026 - Present',
-    preview: 'founding growth generalist. india market, ugc engine, meta paid, ai ops.',
+    preview: 'founding growth generalist (20M+ downloads). india ugc, meta paid, ai ops.',
     blocks: [
       {
         type: 'meta',
         parts: [
-          { text: 'founding growth generalist · ' },
+          { text: 'founding growth generalist · 20M+ downloads · ' },
           { text: 'stimuler.tech', href: 'https://stimuler.tech' },
         ],
       },
@@ -25,7 +25,7 @@ export const WORK_NOTES = {
       },
       {
         type: 'p',
-        text: 'ran tonnes of icp experiments alongside partnerships to turn top-of-funnel reach into repeatable activation and conversions. between june and november, india revenue grew 3x.',
+        text: 'ran icp experiments and partnerships to turn views into actual paid users. between june and november, india revenue grew 3x.',
       },
       {
         type: 'p',
@@ -51,27 +51,28 @@ export const WORK_NOTES = {
     title: 'bingelabs',
     dateShort: 'Aug 2023 - May 2026',
     timestamp: 'August 2023 - May 2026',
-    preview: 'organic content systems for founders, vcs, consumer brands & media ips.',
+    preview: '2B+ organic impressions across 50+ projects for founders, vcs & brands.',
     blocks: [
       {
         type: 'meta',
         parts: [
-          { text: 'strategy, execution & post-production · ' },
+          { text: 'strategy, execution & post-production · 2B+ organic impressions · ' },
           { text: 'bingelabs.in', href: 'https://bingelabs.in' },
         ],
       },
       {
         type: 'p',
-        text: "bingelabs came at a point in life when i was second guessing if i should even get into content and social media marketing. thankfully i didn't.",
+        text: 'bingelabs came at a point in life when i was second guessing if i should even get into content and social media marketing. thankfully i stuck with it.',
       },
       {
         type: 'p',
-        text: 'joined on the post-production team and moved into strategy and execution, delivering high-stakes projects in tight turnarounds while pursuing my mba.',
+        text: 'joined on the post-production team and moved into strategy and execution, shipping 50+ projects in tight turnarounds while pursuing my mba.',
       },
       { type: 'h2', text: 'selected proof' },
       {
         type: 'ul',
         items: [
+          [{ text: '2B+ organic impressions across 50+ founder, vc, and consumer brand projects' }],
           [{ text: 'ground zero (famous studios): 0 -> 100k in 6 months, then 100k -> 200k in 1 month' }],
           [{ text: 'the maharashtra story (yourstory): 0 -> 100k in 4-6 months' }],
           [{ text: 'scaled multiple founder and brand accounts from 0 to 100k in under 6 months' }],
@@ -136,7 +137,7 @@ export const WORK_NOTES = {
       },
       {
         type: 'p',
-        text: 'brief stint, shipped what needed shipping, and walked away with a much clearer filter for the kind of teams and problems i actually want to build with.',
+        text: 'short stint, shipped what mattered, and left with a sharper filter for the teams i want to work with.',
       },
     ],
   },
@@ -148,11 +149,15 @@ export const WORK_NOTES = {
     title: 'earlier (2015-2023)',
     dateShort: '2015 - 2023',
     timestamp: '2015 - 2023',
-    preview: 'scripts & voiceovers at 15, krivi digital, growthschool, du & iiit lucknow.',
+    preview: 'early experiments, theater & direction, krivi digital, growthschool, du & iiit lucknow.',
     blocks: [
       {
         type: 'p',
-        text: 'started writing scripts and recording voiceovers when i was 15, which turned into a decade of narrative direction, founder formats, and voiceover credits for yourstory, famous studios, and kukufm.',
+        text: 'started tinkering at 15 with scripts, voiceovers, and small personal experiments across direction, cinematography, editing, storyboarding, screenwriting, audio dramas, and stage theater. some of that early work and institutional content strategy ended up screened across cities and picked up recognition from audiences way outside my own circle.',
+      },
+      {
+        type: 'p',
+        text: 'that decade of making things from scratch turned into narrative direction, founder formats, and voiceover credits for yourstory, famous studios, and kukufm.',
       },
       {
         type: 'ul',

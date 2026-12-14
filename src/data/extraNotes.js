@@ -6,8 +6,8 @@ export const EXTRA_NOTES = {
     folderId: 'writing',
     emoji: '✍️',
     title: 'writing',
-    dateShort: 'Dec 2026',
-    timestamp: 'Updated December 2026',
+    dateShort: 'Dec 14, 2026',
+    timestamp: 'Updated December 14, 2026',
     preview: 'essays and case studies live on priyamtahabilder.in.',
     blocks: [
       {
@@ -36,7 +36,7 @@ export const EXTRA_NOTES = {
       {
         type: 'p',
         muted: true,
-        text: 'more drafts in the oven on taste as a moat, hindustani classical music and retention, and no-code internal ai ops.',
+        text: 'next up: taste as a moat, hindustani classical music and retention, and no-code internal ai ops.',
       },
     ],
   },
@@ -46,8 +46,8 @@ export const EXTRA_NOTES = {
     folderId: 'off-the-clock',
     emoji: '🎧',
     title: 'on rotation',
-    dateShort: 'Dec 2026',
-    timestamp: 'Updated December 2026',
+    dateShort: 'Dec 14, 2026',
+    timestamp: 'Updated December 14, 2026',
     preview: '7 tracks on repeat + two spotify playlists.',
     blocks: [
       {
@@ -108,14 +108,19 @@ export const EXTRA_NOTES = {
     folderId: 'off-the-clock',
     emoji: '📷',
     title: 'side quests',
-    dateShort: 'Dec 2026',
-    timestamp: 'Updated December 2026',
-    preview: 'cinema, photography, classical vocals, motorcycles, bengaluru walks, kebabs.',
+    dateShort: 'Dec 14, 2026',
+    timestamp: 'Updated December 14, 2026',
+    preview: 'theater, cinema, photography, classical vocals, tinkering, motorcycles, kebabs.',
     blocks: [
-      { type: 'h2', text: 'cinema, frames & f1' },
+      { type: 'h2', text: 'cinema, theater & frames' },
       {
         type: 'ul',
         items: [
+          [
+            {
+              text: 'grew up doing stage theater, audio dramas, screenwriting, and editing, which is where the obsession with direction, pacing, and acting comes from.',
+            },
+          ],
           [
             {
               text: "cinema: satyajit ray's charulata, wake up sid, masaan & spider-verse. sucker for quiet framing.",
@@ -133,7 +138,7 @@ export const EXTRA_NOTES = {
           ],
         ],
       },
-      { type: 'h2', text: 'music' },
+      { type: 'h2', text: 'music & tinkering' },
       {
         type: 'ul',
         items: [
@@ -145,6 +150,11 @@ export const EXTRA_NOTES = {
           [
             {
               text: 'ragas yaman & darbari sit right next to kolkata bangla rock (chandrabindoo, fossils) and delhi hip-hop (seedhe maut).',
+            },
+          ],
+          [
+            {
+              text: 'no-code tinkering: wiring up local offline macos workflows (like whisper + minutes transcription pipelines) and small internal ai tools when off-the-shelf apps feel bloated.',
             },
           ],
         ],
@@ -165,7 +175,7 @@ export const EXTRA_NOTES = {
           ],
           [
             {
-              text: 'food: two years in lucknow ruined me for average kebabs forever (tunday kababi in aminabad is the only valid baseline). runs on specialty coffee. strictly anti-lauki, anti-bhindi, anti-baingan.',
+              text: 'food: two years in lucknow ruined me for average kebabs forever (tunday kababi in aminabad is the only valid baseline). i run on specialty coffee. strictly anti-lauki, anti-bhindi, anti-baingan.',
             },
           ],
         ],

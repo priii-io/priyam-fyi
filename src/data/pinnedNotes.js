@@ -6,14 +6,14 @@ export const PINNED_NOTES = {
     folderId: 'pinned',
     emoji: '📌',
     title: 'start here',
-    dateShort: 'Dec 10, 2026',
-    timestamp: 'December 10, 2026 at 12:30 PM',
+    dateShort: 'Dec 14, 2026',
+    timestamp: 'December 14, 2026 at 10:30 AM',
     preview: "hi, i'm priyam. founding growth generalist @ stimuler in bengaluru.",
     blocks: [
       { type: 'p', text: "hi, i'm priyam." },
       {
         type: 'p',
-        text: 'founding growth generalist at stimuler, based in bengaluru.',
+        text: 'founding growth generalist at stimuler (20M+ downloads), based in bengaluru.',
       },
       { type: 'h2', text: 'what i do' },
       {
@@ -27,7 +27,7 @@ export const PINNED_NOTES = {
           [
             { text: 'spent three years at ' },
             { text: '@bingelabs', href: 'https://bingelabs.in' },
-            { text: ' building organic content systems for founders, vcs, and consumer brands' },
+            { text: ' building organic content systems for founders, vcs, and consumer brands (2B+ impressions across 50+ projects)' },
           ],
           [
             { text: 'did a summer stint at ' },
@@ -35,7 +35,7 @@ export const PINNED_NOTES = {
             { text: " in the founder's office working on b2b enterprise ai gtm" },
           ],
           [
-            { text: 'started writing scripts and recording voiceovers at 15, studied statistics in delhi and digital business in lucknow' },
+            { text: 'started writing scripts, directing, and recording voiceovers at 15; studied statistics in delhi and digital business in lucknow' },
           ],
           [
             { text: 'origin arc: barasat (kolkata) -> new delhi -> lucknow -> bengaluru' },
@@ -61,8 +61,8 @@ export const PINNED_NOTES = {
     folderId: 'pinned',
     emoji: '🔗',
     title: 'find me',
-    dateShort: 'Dec 10, 2026',
-    timestamp: 'December 10, 2026 at 12:25 PM',
+    dateShort: 'Dec 14, 2026',
+    timestamp: 'December 14, 2026 at 10:25 AM',
     preview: 'x, linkedin, instagram, email, calendar, and the interactive site.',
     blocks: [
       {

@@ -1,13 +1,22 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ALL_NOTE_IDS, FOLDERS, NOTES, noteMatchesQuery } from './data/notesData'
 
 const DEFAULT_NOTE_ID = 'start-here'
+const PORTFOLIO_BASE = 'https://priyamtahabilder.in'
+const SPOTIFY_PLAYLIST_BASE = 'https://open.spotify.com/playlist'
 
-function getInitialNoteId() {
-  if (typeof window === 'undefined') return DEFAULT_NOTE_ID
+function parseHashState() {
+  if (typeof window === 'undefined') {
+    return { noteId: DEFAULT_NOTE_ID, mobileView: 'note' }
+  }
   const hash = window.location.hash.replace(/^#/, '').trim()
-  if (hash && NOTES[hash]) return hash
-  return DEFAULT_NOTE_ID
+  if (hash === 'notes') {
+    return { noteId: DEFAULT_NOTE_ID, mobileView: 'list' }
+  }
+  if (hash && NOTES[hash]) {
+    return { noteId: hash, mobileView: 'note' }
+  }
+  return { noteId: DEFAULT_NOTE_ID, mobileView: 'note' }
 }
 
 function FolderIcon({ open }) {
@@ -98,9 +107,6 @@ function BackChevron() {
   )
 }
 
-const PORTFOLIO_BASE = 'https://priyamtahabilder.in'
-const SPOTIFY_PLAYLIST_BASE = 'https://open.spotify.com/playlist'
-
 function InlineParts({ parts, onSelectNote }) {
   return parts.map((part, idx) => {
     const resolvedHref = part.portfolioHash
@@ -140,7 +146,7 @@ function InlineParts({ parts, onSelectNote }) {
 
 function NoteContent({ note, onSelectNote }) {
   return (
-    <article className="w-full max-w-[660px] mx-auto px-5 sm:px-10 pt-3 sm:pt-8 pb-24">
+    <article className="w-full max-w-[660px] mx-auto px-5 sm:px-9 lg:px-10 pt-3 sm:pt-8 pb-[max(6rem,calc(env(safe-area-inset-bottom)+4rem))]">
       <div className="text-center text-[12px] text-[#7D7D82] mb-5 select-none">
         {note.timestamp}
       </div>
@@ -204,41 +210,82 @@ function NoteContent({ note, onSelectNote }) {
 }
 
 export default function App() {
-  const [activeNoteId, setActiveNoteId] = useState(getInitialNoteId)
-  // On mobile, land directly on the default note (just like Apple Notes shared links)
-  const [mobileView, setMobileView] = useState('note')
+  const initialState = useMemo(() => parseHashState(), [])
+  const [activeNoteId, setActiveNoteId] = useState(initialState.noteId)
+  const [mobileView, setMobileView] = useState(initialState.mobileView)
   const [searchQuery, setSearchQuery] = useState('')
   const [openFolders, setOpenFolders] = useState(() =>
     Object.fromEntries(FOLDERS.map((f) => [f.id, f.defaultOpen])),
   )
-  const readerRef = useRef(null)
 
-  useEffect(() => {
-    const onHashChange = () => {
-      const id = getInitialNoteId()
-      setActiveNoteId(id)
-    }
-    window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
-  }, [])
+  const desktopReaderRef = useRef(null)
+  const mobileReaderRef = useRef(null)
+  const desktopSearchRef = useRef(null)
 
-  const selectNote = (noteId) => {
-    if (!NOTES[noteId]) return
-    setActiveNoteId(noteId)
-    setMobileView('note')
+  const resetScrollTop = useCallback(() => {
+    if (desktopReaderRef.current) desktopReaderRef.current.scrollTop = 0
+    if (mobileReaderRef.current) mobileReaderRef.current.scrollTop = 0
     if (typeof window !== 'undefined') {
-      const nextHash = noteId === DEFAULT_NOTE_ID ? '' : `#${noteId}`
-      window.history.replaceState(null, '', nextHash || window.location.pathname)
       window.scrollTo({ top: 0, behavior: 'instant' })
     }
-    if (readerRef.current) {
-      readerRef.current.scrollTop = 0
-    }
-  }
+  }, [])
 
-  const toggleFolder = (folderId) => {
-    setOpenFolders((prev) => ({ ...prev, [folderId]: !prev[folderId] }))
-  }
+  const selectNote = useCallback(
+    (noteId, { pushHistory = true } = {}) => {
+      if (!NOTES[noteId]) return
+      setActiveNoteId(noteId)
+      setMobileView('note')
+      if (typeof window !== 'undefined') {
+        const nextUrl =
+          noteId === DEFAULT_NOTE_ID ? window.location.pathname : `#${noteId}`
+        const currentUrl =
+          window.location.hash || window.location.pathname
+        if (pushHistory && currentUrl !== nextUrl) {
+          window.history.pushState({ noteId, mobileView: 'note' }, '', nextUrl)
+        } else {
+          window.history.replaceState({ noteId, mobileView: 'note' }, '', nextUrl)
+        }
+      }
+      resetScrollTop()
+    },
+    [resetScrollTop],
+  )
+
+  const openMobileList = useCallback(() => {
+    setMobileView('list')
+    if (typeof window !== 'undefined' && window.location.hash !== '#notes') {
+      window.history.pushState(
+        { noteId: activeNoteId, mobileView: 'list' },
+        '',
+        '#notes',
+      )
+    }
+  }, [activeNoteId])
+
+  useEffect(() => {
+    const syncFromHistory = (event) => {
+      if (event?.state?.mobileView) {
+        setMobileView(event.state.mobileView)
+        if (event.state.noteId && NOTES[event.state.noteId]) {
+          setActiveNoteId(event.state.noteId)
+        }
+      } else {
+        const parsed = parseHashState()
+        setMobileView(parsed.mobileView)
+        if (parsed.mobileView === 'note') {
+          setActiveNoteId(parsed.noteId)
+        }
+      }
+      resetScrollTop()
+    }
+
+    window.addEventListener('popstate', syncFromHistory)
+    window.addEventListener('hashchange', syncFromHistory)
+    return () => {
+      window.removeEventListener('popstate', syncFromHistory)
+      window.removeEventListener('hashchange', syncFromHistory)
+    }
+  }, [resetScrollTop])
 
   const filteredFolders = useMemo(() => {
     return FOLDERS.map((folder) => ({
@@ -249,13 +296,72 @@ export default function App() {
     })).filter((folder) => folder.notes.length > 0)
   }, [searchQuery])
 
+  const visibleNoteIds = useMemo(() => {
+    return filteredFolders.flatMap((folder) => {
+      const isOpen = searchQuery.trim() ? true : openFolders[folder.id]
+      return isOpen ? folder.notes.map((n) => n.id) : []
+    })
+  }, [filteredFolders, openFolders, searchQuery])
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const target = e.target
+      const isTyping =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        desktopSearchRef.current?.focus()
+        return
+      }
+
+      if (e.key === '/' && !isTyping) {
+        e.preventDefault()
+        desktopSearchRef.current?.focus()
+        return
+      }
+
+      if (e.key === 'Escape' && isTyping) {
+        setSearchQuery('')
+        target.blur()
+        return
+      }
+
+      if (isTyping || visibleNoteIds.length === 0) return
+
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (window.innerWidth < 768) return
+        e.preventDefault()
+        const currentIndex = visibleNoteIds.indexOf(activeNoteId)
+        const delta = e.key === 'ArrowDown' ? 1 : -1
+        const nextIndex =
+          currentIndex === -1
+            ? 0
+            : (currentIndex + delta + visibleNoteIds.length) %
+              visibleNoteIds.length
+        selectNote(visibleNoteIds[nextIndex], { pushHistory: false })
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [activeNoteId, selectNote, visibleNoteIds])
+
+  const toggleFolder = (folderId) => {
+    setOpenFolders((prev) => ({ ...prev, [folderId]: !prev[folderId] }))
+  }
+
   const activeNote = NOTES[activeNoteId] || NOTES[DEFAULT_NOTE_ID]
   const totalNotesCount = ALL_NOTE_IDS.length
 
-  const renderSearchInput = () => (
+  const renderSearchInput = (inputRef = null, showShortcut = false) => (
     <div className="relative flex items-center gap-2 px-2.5 py-1.5 rounded-[9px] bg-[#2C2C2E] border border-white/[0.06] focus-within:border-[#EAB308]/50 transition-colors">
       <SearchIcon />
       <input
+        ref={inputRef}
         type="text"
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
@@ -263,7 +369,7 @@ export default function App() {
         aria-label="Search notes"
         className="w-full bg-transparent text-[14px] text-[#F5F5F7] placeholder-[#8E8E93] focus:outline-none"
       />
-      {searchQuery && (
+      {searchQuery ? (
         <button
           type="button"
           onClick={() => setSearchQuery('')}
@@ -272,14 +378,20 @@ export default function App() {
         >
           ✕
         </button>
+      ) : (
+        showShortcut && (
+          <kbd className="hidden lg:inline-block text-[11px] text-[#6E6E73] px-1.5 py-0.5 rounded bg-white/[0.05] border border-white/[0.06] font-sans select-none">
+            /
+          </kbd>
+        )
       )}
     </div>
   )
 
   return (
     <div className="h-[100dvh] w-full bg-[#1C1C1E] text-[#F5F5F7] flex flex-col md:flex-row overflow-hidden">
-      {/* DESKTOP SIDEBAR (Apple Notes 2-pane layout) */}
-      <aside className="hidden md:flex md:w-[300px] lg:w-[320px] shrink-0 flex-col bg-[#202022] border-r border-white/[0.08] h-full">
+      {/* DESKTOP & TABLET SIDEBAR (Apple Notes 2-pane layout) */}
+      <aside className="hidden md:flex md:w-[260px] lg:w-[300px] xl:w-[320px] shrink-0 flex-col bg-[#202022] border-r border-white/[0.08] h-full">
         <div className="px-4 pt-5 pb-3 border-b border-white/[0.06] space-y-3">
           <div className="flex items-baseline justify-between">
             <span className="text-[20px] font-bold tracking-[-0.02em] text-[#F5F5F7]">
@@ -289,7 +401,7 @@ export default function App() {
               {totalNotesCount} Notes
             </span>
           </div>
-          {renderSearchInput()}
+          {renderSearchInput(desktopSearchRef, true)}
         </div>
 
         <nav
@@ -363,7 +475,7 @@ export default function App() {
         <div className="px-4 py-3 border-t border-white/[0.06] flex items-center justify-between text-[12px] text-[#7D7D82]">
           <span>priyam.fyi</span>
           <a
-            href="https://priyamtahabilder.in"
+            href={PORTFOLIO_BASE}
             target="_blank"
             rel="noreferrer"
             className="text-[#EAB308] hover:text-[#FACC15] transition-colors"
@@ -373,9 +485,9 @@ export default function App() {
         </div>
       </aside>
 
-      {/* DESKTOP READING PANE */}
+      {/* DESKTOP & TABLET READING PANE */}
       <main
-        ref={readerRef}
+        ref={desktopReaderRef}
         className="hidden md:block flex-1 h-full overflow-y-auto bg-[#1C1C1E]"
       >
         <NoteContent note={activeNote} onSelectNote={selectNote} />
@@ -385,10 +497,10 @@ export default function App() {
       <div className="flex md:hidden flex-col h-full w-full bg-[#1C1C1E]">
         {mobileView === 'note' ? (
           <>
-            <header className="sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-[#1C1C1E]/95 backdrop-blur-md">
+            <header className="sticky top-0 z-20 flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 bg-[#1C1C1E]/95 backdrop-blur-md">
               <button
                 type="button"
-                onClick={() => setMobileView('list')}
+                onClick={openMobileList}
                 className="inline-flex items-center gap-1 text-[17px] font-normal text-[#EAB308] active:opacity-70 cursor-pointer"
               >
                 <BackChevron />
@@ -396,13 +508,13 @@ export default function App() {
               </button>
               <span className="text-[12px] text-[#7D7D82]">priyam.fyi</span>
             </header>
-            <main className="flex-1 overflow-y-auto">
+            <main ref={mobileReaderRef} className="flex-1 overflow-y-auto">
               <NoteContent note={activeNote} onSelectNote={selectNote} />
             </main>
           </>
         ) : (
           <>
-            <header className="sticky top-0 z-20 px-4 pt-5 pb-3 bg-[#1C1C1E]/95 backdrop-blur-md space-y-3">
+            <header className="sticky top-0 z-20 px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-3 bg-[#1C1C1E]/95 backdrop-blur-md space-y-3">
               <div className="flex items-baseline justify-between">
                 <h1 className="text-[30px] font-bold tracking-[-0.025em] text-[#F5F5F7]">
                   Notes
@@ -414,7 +526,7 @@ export default function App() {
               {renderSearchInput()}
             </header>
 
-            <main className="flex-1 overflow-y-auto px-4 pt-2 pb-12 space-y-6">
+            <main className="flex-1 overflow-y-auto px-4 pt-2 pb-[max(3rem,calc(env(safe-area-inset-bottom)+1.5rem))] space-y-6">
               {filteredFolders.length === 0 ? (
                 <p className="text-[14px] text-[#8E8E93] text-center py-10">
                   No matching notes.
@@ -464,7 +576,7 @@ export default function App() {
               <div className="pt-2 text-center text-[13px] text-[#7D7D82]">
                 want the interactive cassette deck?{' '}
                 <a
-                  href="https://priyamtahabilder.in"
+                  href={PORTFOLIO_BASE}
                   target="_blank"
                   rel="noreferrer"
                   className="text-[#EAB308]"
