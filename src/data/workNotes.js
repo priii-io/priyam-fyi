@@ -153,7 +153,7 @@ export const WORK_NOTES = {
     blocks: [
       {
         type: 'p',
-        text: 'started tinkering at 15 with scripts, voiceovers, and small personal experiments across direction, cinematography, editing, storyboarding, screenwriting, audio dramas, and stage theater. some of that early work and institutional content strategy ended up screened across cities and picked up recognition from audiences way outside my own circle.',
+        text: 'started tinkering at 15 with scripts, voiceovers, short films, audio dramas, and stage plays, alongside content strategy for institutions. a few of those early projects ended up screened across cities and put my work in front of audiences way outside my own circle.',
       },
       {
         type: 'p',

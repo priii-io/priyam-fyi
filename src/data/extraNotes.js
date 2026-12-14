@@ -118,7 +118,7 @@ export const EXTRA_NOTES = {
         items: [
           [
             {
-              text: 'grew up doing stage theater, audio dramas, screenwriting, and editing, which is where the obsession with direction, pacing, and acting comes from.',
+              text: 'grew up making short films, audio dramas, and stage plays, which is where the obsession with direction, pacing, and acting comes from.',
             },
           ],
           [
