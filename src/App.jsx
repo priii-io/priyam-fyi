@@ -107,6 +107,44 @@ function BackChevron() {
   )
 }
 
+function LinkIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      className="w-3.5 h-3.5 shrink-0"
+      aria-hidden="true"
+    >
+      <path
+        d="M6.5 9.5L9.5 6.5M7.2 4.3L8.4 3.1a2.7 2.7 0 0 1 3.82 3.82L11 8.1M8.8 11.7l-1.2 1.2a2.7 2.7 0 0 1-3.82-3.82L5 7.9"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      className="w-3.5 h-3.5 shrink-0 text-[#EAB308]"
+      aria-hidden="true"
+    >
+      <path
+        d="M3.5 8.5L6.5 11.5L12.5 4.75"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 function InlineParts({ parts, onSelectNote }) {
   return parts.map((part, idx) => {
     const resolvedHref = part.portfolioHash
@@ -144,68 +182,82 @@ function InlineParts({ parts, onSelectNote }) {
   })
 }
 
-function NoteContent({ note, onSelectNote }) {
+function NoteContent({ note, onSelectNote, desktop = false }) {
   return (
-    <article className="w-full max-w-[660px] mx-auto px-5 sm:px-9 lg:px-10 pt-3 sm:pt-8 pb-[max(6rem,calc(env(safe-area-inset-bottom)+4rem))]">
-      <div className="text-center text-[12px] text-[#7D7D82] mb-5 select-none">
+    <div className={desktop ? 'w-full' : ''}>
+      <div
+        className={
+          desktop
+            ? 'w-full text-center text-[12px] text-[#7D7D82] pt-4 pb-5 select-none'
+            : 'text-center text-[12px] text-[#7D7D82] pt-3 mb-5 select-none'
+        }
+      >
         {note.timestamp}
       </div>
 
-      <h1 className="flex items-center gap-2.5 text-[28px] sm:text-[32px] font-bold tracking-[-0.025em] leading-[1.18] text-[#F5F5F7] mb-5">
-        <span aria-hidden="true" className="text-[26px] sm:text-[30px] leading-none">
-          {note.emoji}
-        </span>
-        <span>{note.title}</span>
-      </h1>
+      <article
+        className={
+          desktop
+            ? 'w-full max-w-[740px] pl-10 lg:pl-14 xl:pl-16 pr-10 pb-24'
+            : 'w-full max-w-[660px] mx-auto px-5 sm:px-9 pb-[max(6rem,calc(env(safe-area-inset-bottom)+4rem))]'
+        }
+      >
+        <h1 className="flex items-center gap-2.5 text-[28px] sm:text-[32px] font-bold tracking-[-0.025em] leading-[1.18] text-[#F5F5F7] mb-5">
+          <span aria-hidden="true" className="text-[26px] sm:text-[30px] leading-none">
+            {note.emoji}
+          </span>
+          <span>{note.title}</span>
+        </h1>
 
-      <div className="space-y-4 text-[15.5px] sm:text-[16px] leading-[1.62] text-[#E5E5EA]">
-        {note.blocks.map((block, idx) => {
-          if (block.type === 'meta') {
+        <div className="space-y-4 text-[15.5px] sm:text-[16px] leading-[1.62] text-[#E5E5EA]">
+          {note.blocks.map((block, idx) => {
+            if (block.type === 'meta') {
+              return (
+                <p key={idx} className="text-[13.5px] text-[#98989D] -mt-2 mb-5">
+                  <InlineParts parts={block.parts} onSelectNote={onSelectNote} />
+                </p>
+              )
+            }
+
+            if (block.type === 'h2') {
+              return (
+                <h2
+                  key={idx}
+                  className="text-[19px] sm:text-[20px] font-bold tracking-[-0.015em] text-[#F5F5F7] pt-3 pb-0.5"
+                >
+                  {block.text}
+                </h2>
+              )
+            }
+
+            if (block.type === 'ul') {
+              return (
+                <ul key={idx} className="space-y-2.5 pl-5 list-disc marker:text-[#F5F5F7]">
+                  {block.items.map((itemParts, iIdx) => (
+                    <li key={iIdx} className="pl-0.5">
+                      <InlineParts parts={itemParts} onSelectNote={onSelectNote} />
+                    </li>
+                  ))}
+                </ul>
+              )
+            }
+
             return (
-              <p key={idx} className="text-[13.5px] text-[#98989D] -mt-2 mb-5">
-                <InlineParts parts={block.parts} onSelectNote={onSelectNote} />
+              <p
+                key={idx}
+                className={block.muted ? 'text-[14px] text-[#98989D] pt-2' : ''}
+              >
+                {block.parts ? (
+                  <InlineParts parts={block.parts} onSelectNote={onSelectNote} />
+                ) : (
+                  block.text
+                )}
               </p>
             )
-          }
-
-          if (block.type === 'h2') {
-            return (
-              <h2
-                key={idx}
-                className="text-[19px] sm:text-[20px] font-bold tracking-[-0.015em] text-[#F5F5F7] pt-3 pb-0.5"
-              >
-                {block.text}
-              </h2>
-            )
-          }
-
-          if (block.type === 'ul') {
-            return (
-              <ul key={idx} className="space-y-2.5 pl-5 list-disc marker:text-[#F5F5F7]">
-                {block.items.map((itemParts, iIdx) => (
-                  <li key={iIdx} className="pl-0.5">
-                    <InlineParts parts={itemParts} onSelectNote={onSelectNote} />
-                  </li>
-                ))}
-              </ul>
-            )
-          }
-
-          return (
-            <p
-              key={idx}
-              className={block.muted ? 'text-[14px] text-[#98989D] pt-2' : ''}
-            >
-              {block.parts ? (
-                <InlineParts parts={block.parts} onSelectNote={onSelectNote} />
-              ) : (
-                block.text
-              )}
-            </p>
-          )
-        })}
-      </div>
-    </article>
+          })}
+        </div>
+      </article>
+    </div>
   )
 }
 
@@ -214,6 +266,7 @@ export default function App() {
   const [activeNoteId, setActiveNoteId] = useState(initialState.noteId)
   const [mobileView, setMobileView] = useState(initialState.mobileView)
   const [searchQuery, setSearchQuery] = useState('')
+  const [copiedNoteId, setCopiedNoteId] = useState(null)
   const [openFolders, setOpenFolders] = useState(() =>
     Object.fromEntries(FOLDERS.map((f) => [f.id, f.defaultOpen])),
   )
@@ -221,6 +274,13 @@ export default function App() {
   const desktopReaderRef = useRef(null)
   const mobileReaderRef = useRef(null)
   const desktopSearchRef = useRef(null)
+  const copyTimerRef = useRef(null)
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+    }
+  }, [])
 
   const resetScrollTop = useCallback(() => {
     if (desktopReaderRef.current) desktopReaderRef.current.scrollTop = 0
@@ -355,7 +415,28 @@ export default function App() {
   }
 
   const activeNote = NOTES[activeNoteId] || NOTES[DEFAULT_NOTE_ID]
+  const activeFolder = FOLDERS.find((f) => f.id === activeNote.folderId)
   const totalNotesCount = ALL_NOTE_IDS.length
+  const isCopied = copiedNoteId === activeNote.id
+
+  const copyActiveNoteLink = useCallback(async () => {
+    if (typeof window === 'undefined') return
+    const origin = window.location.origin
+    const url =
+      activeNote.id === DEFAULT_NOTE_ID
+        ? `${origin}/`
+        : `${origin}/#${activeNote.id}`
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url)
+      }
+      setCopiedNoteId(activeNote.id)
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+      copyTimerRef.current = setTimeout(() => setCopiedNoteId(null), 1800)
+    } catch {
+      // Fallback silently if clipboard access is blocked
+    }
+  }, [activeNote.id])
 
   const renderSearchInput = (inputRef = null, showShortcut = false) => (
     <div className="relative flex items-center gap-2 px-2.5 py-1.5 rounded-[9px] bg-[#2C2C2E] border border-white/[0.06] focus-within:border-[#EAB308]/50 transition-colors">
@@ -367,7 +448,7 @@ export default function App() {
         onChange={(e) => setSearchQuery(e.target.value)}
         placeholder="Search"
         aria-label="Search notes"
-        className="w-full bg-transparent text-[14px] text-[#F5F5F7] placeholder-[#8E8E93] focus:outline-none"
+        className="w-full bg-transparent text-[16px] md:text-[14px] text-[#F5F5F7] placeholder-[#8E8E93] focus:outline-none"
       />
       {searchQuery ? (
         <button
@@ -391,10 +472,10 @@ export default function App() {
   return (
     <div className="h-[100dvh] w-full bg-[#1C1C1E] text-[#F5F5F7] flex flex-col md:flex-row overflow-hidden">
       {/* DESKTOP & TABLET SIDEBAR (Apple Notes 2-pane layout) */}
-      <aside className="hidden md:flex md:w-[260px] lg:w-[300px] xl:w-[320px] shrink-0 flex-col bg-[#202022] border-r border-white/[0.08] h-full">
-        <div className="px-4 pt-5 pb-3 border-b border-white/[0.06] space-y-3">
+      <aside className="hidden md:flex md:w-[260px] lg:w-[296px] xl:w-[316px] shrink-0 flex-col bg-[#202022] border-r border-white/[0.08] h-full">
+        <div className="px-4 pt-4 pb-3 border-b border-white/[0.06] space-y-3">
           <div className="flex items-baseline justify-between">
-            <span className="text-[20px] font-bold tracking-[-0.02em] text-[#F5F5F7]">
+            <span className="text-[19px] font-bold tracking-[-0.02em] text-[#F5F5F7]">
               Notes
             </span>
             <span className="text-[12px] text-[#8E8E93]">
@@ -406,7 +487,7 @@ export default function App() {
 
         <nav
           aria-label="Notes folders"
-          className="flex-1 overflow-y-auto px-3 py-3 space-y-4"
+          className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4"
         >
           {filteredFolders.length === 0 ? (
             <p className="text-[13px] text-[#8E8E93] px-2 py-4 text-center">
@@ -424,7 +505,7 @@ export default function App() {
                   >
                     <ChevronIcon open={isOpen} />
                     <FolderIcon open={isOpen} />
-                    <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#98989D] flex-1">
+                    <span className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#98989D] flex-1">
                       {folder.label}
                     </span>
                     <span className="text-[11px] text-[#6E6E73]">
@@ -433,35 +514,61 @@ export default function App() {
                   </button>
 
                   {isOpen && (
-                    <div className="space-y-0.5 pl-2">
-                      {folder.notes.map((note) => {
+                    <div className="pl-1.5">
+                      {folder.notes.map((note, idx) => {
                         const isSelected = note.id === activeNote.id
+                        const nextNote = folder.notes[idx + 1]
+                        const showDivider =
+                          nextNote && !isSelected && nextNote.id !== activeNote.id
                         return (
-                          <button
-                            key={note.id}
-                            type="button"
-                            onClick={() => selectNote(note.id)}
-                            className={`w-full text-left px-3 py-2.5 rounded-[10px] transition-colors cursor-pointer ${
-                              isSelected
-                                ? 'bg-[#EAB308]/20'
-                                : 'hover:bg-white/[0.05]'
-                            }`}
-                          >
-                            <div className="flex items-center gap-1.5 text-[14px] font-semibold text-[#F5F5F7] truncate">
-                              <span aria-hidden="true" className="text-[13.5px]">
-                                {note.emoji}
-                              </span>
-                              <span className="truncate">{note.title}</span>
-                            </div>
-                            <div className="flex items-center gap-2 mt-0.5 text-[12px] text-[#8E8E93] truncate">
-                              <span className="shrink-0 text-[#98989D]">
-                                {note.dateShort}
-                              </span>
-                              <span className="truncate text-[#7D7D82]">
-                                {note.preview}
-                              </span>
-                            </div>
-                          </button>
+                          <div key={note.id}>
+                            <button
+                              type="button"
+                              onClick={() => selectNote(note.id)}
+                              className={`w-full text-left px-3 py-2 rounded-[9px] transition-colors cursor-pointer ${
+                                isSelected
+                                  ? 'bg-[#A67F26]'
+                                  : 'hover:bg-white/[0.05]'
+                              }`}
+                            >
+                              <div
+                                className={`flex items-center gap-1.5 text-[13.5px] font-semibold truncate ${
+                                  isSelected ? 'text-white' : 'text-[#F5F5F7]'
+                                }`}
+                              >
+                                <span aria-hidden="true" className="text-[13px]">
+                                  {note.emoji}
+                                </span>
+                                <span className="truncate">{note.title}</span>
+                              </div>
+                              <div className="flex items-center gap-2 mt-0.5 text-[12px] truncate">
+                                <span
+                                  className={`shrink-0 ${
+                                    isSelected
+                                      ? 'text-[#FFF6DF]/90'
+                                      : 'text-[#98989D]'
+                                  }`}
+                                >
+                                  {note.dateShort}
+                                </span>
+                                <span
+                                  className={`truncate ${
+                                    isSelected
+                                      ? 'text-[#FFF6DF]/75'
+                                      : 'text-[#7D7D82]'
+                                  }`}
+                                >
+                                  {note.preview}
+                                </span>
+                              </div>
+                            </button>
+                            {showDivider && (
+                              <div
+                                aria-hidden="true"
+                                className="mx-3 h-px bg-white/[0.07]"
+                              />
+                            )}
+                          </div>
                         )
                       })}
                     </div>
@@ -472,26 +579,50 @@ export default function App() {
           )}
         </nav>
 
-        <div className="px-4 py-3 border-t border-white/[0.06] flex items-center justify-between text-[12px] text-[#7D7D82]">
+        <div className="px-4 py-2.5 border-t border-white/[0.06] flex items-center justify-between text-[11.5px] text-[#7D7D82] select-none">
           <span>priyam.fyi</span>
-          <a
-            href={PORTFOLIO_BASE}
-            target="_blank"
-            rel="noreferrer"
-            className="text-[#EAB308] hover:text-[#FACC15] transition-colors"
-          >
-            cassette deck ↗
-          </a>
+          <span className="text-[#6E6E73]">↑↓ navigate</span>
         </div>
       </aside>
 
       {/* DESKTOP & TABLET READING PANE */}
-      <main
-        ref={desktopReaderRef}
-        className="hidden md:block flex-1 h-full overflow-y-auto bg-[#1C1C1E]"
-      >
-        <NoteContent note={activeNote} onSelectNote={selectNote} />
-      </main>
+      <div className="hidden md:flex flex-1 flex-col h-full bg-[#1C1C1E] min-w-0">
+        <header className="h-[44px] shrink-0 px-5 border-b border-white/[0.06] bg-[#1C1C1E]/90 backdrop-blur-md flex items-center justify-between select-none">
+          <div className="flex items-center gap-1.5 text-[12.5px] text-[#8E8E93] truncate">
+            <span>{activeFolder?.label ?? 'Notes'}</span>
+            <span className="text-[#5A5A5E]">/</span>
+            <span className="text-[#D1D1D6] truncate">{activeNote.title}</span>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={copyActiveNoteLink}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[7px] text-[12px] text-[#98989D] hover:text-[#F5F5F7] hover:bg-white/[0.06] transition-colors cursor-pointer"
+              aria-label="Copy link to this note"
+            >
+              {isCopied ? <CheckIcon /> : <LinkIcon />}
+              <span>{isCopied ? 'Copied' : 'Copy link'}</span>
+            </button>
+            <div aria-hidden="true" className="w-px h-3.5 bg-white/[0.1]" />
+            <a
+              href={PORTFOLIO_BASE}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[7px] text-[12px] text-[#EAB308] hover:text-[#FACC15] hover:bg-white/[0.06] transition-colors"
+            >
+              <span>cassette deck ↗</span>
+            </a>
+          </div>
+        </header>
+
+        <main
+          ref={desktopReaderRef}
+          className="flex-1 overflow-y-auto bg-[#1C1C1E]"
+        >
+          <NoteContent note={activeNote} onSelectNote={selectNote} desktop />
+        </main>
+      </div>
 
       {/* MOBILE VIEW (Authentic iOS Apple Notes flow) */}
       <div className="flex md:hidden flex-col h-full w-full bg-[#1C1C1E]">
