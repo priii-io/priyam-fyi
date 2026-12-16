@@ -108,8 +108,8 @@ export const EXTRA_NOTES = {
     folderId: 'off-the-clock',
     emoji: '📷',
     title: 'side quests',
-    dateShort: 'Dec 14, 2026',
-    timestamp: 'Updated December 14, 2026',
+    dateShort: 'Dec 16, 2026',
+    timestamp: 'Updated December 16, 2026',
     preview: 'theater, cinema, photography, classical vocals, tinkering, motorcycles, kebabs.',
     blocks: [
       { type: 'h2', text: 'cinema, theater & frames' },
@@ -118,7 +118,7 @@ export const EXTRA_NOTES = {
         items: [
           [
             {
-              text: 'grew up making short films, audio dramas, and stage plays, which is where the obsession with direction, pacing, and acting comes from.',
+              text: 'spent 2016-2020 directing and editing short films, audio dramas, and stage plays (some screened across india, boston, new york, and sydney), which is where the obsession with pacing, framing, and acting comes from.',
             },
           ],
           [

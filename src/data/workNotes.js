@@ -29,7 +29,7 @@ export const WORK_NOTES = {
       },
       {
         type: 'p',
-        text: 'also built internal ai bots (thakur and basanti, with zero coding background) to automate ops workflows, reporting, and creator/creative and funnel checks.',
+        text: 'also built internal ai bots (thakur and basanti, with zero coding background) to automate ops workflows, reporting, and creator/creative and funnel checks, plus interactive paywall prototypes handed straight to engineering.',
       },
       {
         type: 'p',
@@ -149,15 +149,15 @@ export const WORK_NOTES = {
     title: 'earlier (2015-2023)',
     dateShort: '2015 - 2023',
     timestamp: '2015 - 2023',
-    preview: 'early experiments, theater & direction, krivi digital, growthschool, du & iiit lucknow.',
+    preview: '2016-2020 video direction & international screenings, krivi digital, growthschool, du & iiit lucknow.',
     blocks: [
       {
         type: 'p',
-        text: 'started tinkering at 15 with scripts, voiceovers, short films, audio dramas, and stage plays, alongside content strategy for institutions. a few of those early projects ended up screened across cities and put my work in front of audiences way outside my own circle.',
+        text: "started at 15 in 2016 scripting, directing, editing, and designing audio and visuals on my mother's youtube channel, alongside short films, audio dramas, stage plays, and content strategy for institutions.",
       },
       {
         type: 'p',
-        text: 'that decade of making things from scratch turned into narrative direction, founder formats, and voiceover credits for yourstory, famous studios, and kukufm.',
+        text: 'between 2016 and 2020, selected works were screened across india and at events and conferences in boston, new york, and sydney. that decade of making things from scratch turned into narrative direction, founder formats, and voiceover credits for yourstory, famous studios, and kukufm.',
       },
       {
         type: 'ul',
