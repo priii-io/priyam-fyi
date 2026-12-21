@@ -975,7 +975,7 @@ export default function App() {
               mobileNavDir === 'back' ? 'ios-slide-in-left' : ''
             }`}
           >
-            <header className="shrink-0 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-2 bg-black">
+            <header className="pointer-events-none absolute top-0 inset-x-0 z-20 edge-fade-top-mobile-list px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8">
               <div className="flex items-baseline justify-between">
                 <h1 className="text-[32px] font-bold tracking-[-0.025em] text-[#F5F5F7]">
                   Notes
@@ -986,7 +986,7 @@ export default function App() {
               </div>
             </header>
 
-            <main className="flex-1 overflow-y-auto px-4 pt-3 pb-[max(6.75rem,calc(env(safe-area-inset-bottom)+5.5rem))] space-y-6 bg-black">
+            <main className="flex-1 overflow-y-auto px-4 pt-[max(4.75rem,calc(env(safe-area-inset-top)+4.25rem))] pb-[max(6.75rem,calc(env(safe-area-inset-bottom)+5.5rem))] space-y-6 bg-black">
               {filteredFolders.length === 0 ? (
                 <p className="text-[14px] text-[#8E8E93] text-center py-12">
                   No matching notes.

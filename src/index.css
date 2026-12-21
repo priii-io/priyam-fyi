@@ -91,6 +91,16 @@ body,
   );
 }
 
+.edge-fade-top-mobile-list {
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.96) 0%,
+    rgba(0, 0, 0, 0.85) 58%,
+    rgba(0, 0, 0, 0.42) 80%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
 .edge-fade-bottom-mobile {
   background: linear-gradient(
     to top,
