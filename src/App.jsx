@@ -145,8 +145,37 @@ function CheckIcon() {
   )
 }
 
+function SidebarIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      className="w-3.5 h-3.5 shrink-0"
+      aria-hidden="true"
+    >
+      <rect
+        x="2"
+        y="2.5"
+        width="12"
+        height="11"
+        rx="2"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <path d="M6 2.5v11" stroke="currentColor" strokeWidth="1.4" />
+    </svg>
+  )
+}
+
 function InlineParts({ parts, onSelectNote }) {
   return parts.map((part, idx) => {
+    const emphasisClass = [
+      part.bold ? 'font-semibold text-[#F5F5F7]' : '',
+      part.italic ? 'italic' : '',
+    ]
+      .filter(Boolean)
+      .join(' ')
+
     const resolvedHref = part.portfolioHash
       ? `${PORTFOLIO_BASE}/#${part.portfolioHash}`
       : part.spotifyPlaylistId
@@ -160,7 +189,7 @@ function InlineParts({ parts, onSelectNote }) {
           href={resolvedHref}
           target={isExternal ? '_blank' : undefined}
           rel={isExternal ? 'noreferrer' : undefined}
-          className="text-[#EAB308] hover:text-[#FACC15] hover:underline underline-offset-4 decoration-[#EAB308]/50 transition-colors"
+          className={`text-[#EAB308] hover:text-[#FACC15] hover:underline underline-offset-4 decoration-[#EAB308]/50 transition-colors ${emphasisClass}`}
         >
           {part.text}
         </a>
@@ -172,13 +201,17 @@ function InlineParts({ parts, onSelectNote }) {
           key={idx}
           type="button"
           onClick={() => onSelectNote(part.noteId)}
-          className="text-[#EAB308] hover:text-[#FACC15] hover:underline underline-offset-4 decoration-[#EAB308]/50 cursor-pointer transition-colors"
+          className={`text-[#EAB308] hover:text-[#FACC15] hover:underline underline-offset-4 decoration-[#EAB308]/50 cursor-pointer transition-colors ${emphasisClass}`}
         >
           {part.text}
         </button>
       )
     }
-    return <span key={idx}>{part.text}</span>
+    return (
+      <span key={idx} className={emphasisClass || undefined}>
+        {part.text}
+      </span>
+    )
   })
 }
 
@@ -198,10 +231,20 @@ function NoteContent({ note, onSelectNote, desktop = false }) {
       <article
         className={
           desktop
-            ? 'w-full max-w-[740px] pl-10 lg:pl-14 xl:pl-16 pr-10 pb-24'
+            ? 'w-full max-w-[720px] mx-auto px-10 lg:px-12 pb-24'
             : 'w-full max-w-[660px] mx-auto px-5 sm:px-9 pb-[max(6rem,calc(env(safe-area-inset-bottom)+4rem))]'
         }
       >
+        {note.coverImage && (
+          <figure className="mb-6">
+            <img
+              src={note.coverImage}
+              alt={note.coverAlt || note.title}
+              className="w-full rounded-[14px] border border-white/[0.08] object-cover shadow-[0_12px_30px_rgba(0,0,0,0.35)]"
+            />
+          </figure>
+        )}
+
         <h1 className="flex items-center gap-2.5 text-[28px] sm:text-[32px] font-bold tracking-[-0.025em] leading-[1.18] text-[#F5F5F7] mb-5">
           <span aria-hidden="true" className="text-[26px] sm:text-[30px] leading-none">
             {note.emoji}
@@ -223,10 +266,78 @@ function NoteContent({ note, onSelectNote, desktop = false }) {
               return (
                 <h2
                   key={idx}
-                  className="text-[19px] sm:text-[20px] font-bold tracking-[-0.015em] text-[#F5F5F7] pt-3 pb-0.5"
+                  className="text-[19px] sm:text-[20px] font-bold tracking-[-0.015em] text-[#F5F5F7] pt-5 pb-0.5"
                 >
-                  {block.text}
+                  {block.parts ? (
+                    <InlineParts parts={block.parts} onSelectNote={onSelectNote} />
+                  ) : (
+                    block.text
+                  )}
                 </h2>
+              )
+            }
+
+            if (block.type === 'subhead') {
+              return (
+                <p
+                  key={idx}
+                  className="italic text-[15.5px] sm:text-[16px] text-[#D1D1D6] -mt-2.5"
+                >
+                  {block.parts ? (
+                    <InlineParts parts={block.parts} onSelectNote={onSelectNote} />
+                  ) : (
+                    block.text
+                  )}
+                </p>
+              )
+            }
+
+            if (block.type === 'callout') {
+              return (
+                <div key={idx} className="space-y-1 pt-1">
+                  {block.label && (
+                    <p className="italic text-[14.5px] sm:text-[15px] text-[#AEAEB2]">
+                      {block.label}
+                    </p>
+                  )}
+                  <p>
+                    {block.parts ? (
+                      <InlineParts parts={block.parts} onSelectNote={onSelectNote} />
+                    ) : (
+                      block.text
+                    )}
+                  </p>
+                </div>
+              )
+            }
+
+            if (block.type === 'image') {
+              return (
+                <figure key={idx} className="py-2">
+                  <img
+                    src={block.src}
+                    alt={block.alt || ''}
+                    loading="lazy"
+                    className="w-full rounded-[14px] border border-white/[0.08] bg-[#2C2C2E]/40"
+                  />
+                  {block.caption && (
+                    <figcaption className="mt-2 text-center text-[12.5px] text-[#8E8E93]">
+                      {block.caption}
+                    </figcaption>
+                  )}
+                </figure>
+              )
+            }
+
+            if (block.type === 'divider') {
+              return (
+                <div
+                  key={idx}
+                  aria-hidden="true"
+                  className="py-5 text-center text-[15px] tracking-[0.45em] text-[#8E8E93] select-none"
+                >
+                  ···
+                </div>
               )
             }
 
@@ -245,7 +356,12 @@ function NoteContent({ note, onSelectNote, desktop = false }) {
             return (
               <p
                 key={idx}
-                className={block.muted ? 'text-[14px] text-[#98989D] pt-2' : ''}
+                className={[
+                  block.muted ? 'text-[14px] text-[#98989D] pt-2' : '',
+                  block.italic ? 'italic text-[#D1D1D6]' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
               >
                 {block.parts ? (
                   <InlineParts parts={block.parts} onSelectNote={onSelectNote} />
@@ -261,15 +377,64 @@ function NoteContent({ note, onSelectNote, desktop = false }) {
   )
 }
 
+const SIDEBAR_DEFAULT_WIDTH = 296
+const SIDEBAR_MIN_WIDTH = 220
+const SIDEBAR_MAX_WIDTH = 420
+const SIDEBAR_STORAGE_KEY = 'priyam_fyi_sidebar_width'
+
 export default function App() {
   const initialState = useMemo(() => parseHashState(), [])
   const [activeNoteId, setActiveNoteId] = useState(initialState.noteId)
   const [mobileView, setMobileView] = useState(initialState.mobileView)
   const [searchQuery, setSearchQuery] = useState('')
   const [copiedNoteId, setCopiedNoteId] = useState(null)
+  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [isResizing, setIsResizing] = useState(false)
+  const [sidebarWidth, setSidebarWidth] = useState(() => {
+    if (typeof window === 'undefined') return SIDEBAR_DEFAULT_WIDTH
+    const saved = Number(window.localStorage.getItem(SIDEBAR_STORAGE_KEY))
+    if (Number.isFinite(saved) && saved >= SIDEBAR_MIN_WIDTH && saved <= SIDEBAR_MAX_WIDTH) {
+      return saved
+    }
+    return SIDEBAR_DEFAULT_WIDTH
+  })
   const [openFolders, setOpenFolders] = useState(() =>
     Object.fromEntries(FOLDERS.map((f) => [f.id, f.defaultOpen])),
   )
+
+  const startSidebarResize = useCallback((event) => {
+    event.preventDefault()
+    setIsResizing(true)
+  }, [])
+
+  useEffect(() => {
+    if (!isResizing) return
+    const onMouseMove = (event) => {
+      const clamped = Math.min(
+        SIDEBAR_MAX_WIDTH,
+        Math.max(SIDEBAR_MIN_WIDTH, event.clientX),
+      )
+      setSidebarWidth(clamped)
+    }
+    const onMouseUp = () => {
+      setIsResizing(false)
+      try {
+        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(sidebarWidth))
+      } catch {
+        // Ignore storage write errors
+      }
+    }
+    document.body.style.cursor = 'col-resize'
+    document.body.style.userSelect = 'none'
+    window.addEventListener('mousemove', onMouseMove)
+    window.addEventListener('mouseup', onMouseUp)
+    return () => {
+      document.body.style.cursor = ''
+      document.body.style.userSelect = ''
+      window.removeEventListener('mousemove', onMouseMove)
+      window.removeEventListener('mouseup', onMouseUp)
+    }
+  }, [isResizing, sidebarWidth])
 
   const desktopReaderRef = useRef(null)
   const mobileReaderRef = useRef(null)
@@ -372,9 +537,16 @@ export default function App() {
           target.tagName === 'TEXTAREA' ||
           target.isContentEditable)
 
+      if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
+        e.preventDefault()
+        setSidebarOpen((prev) => !prev)
+        return
+      }
+
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        desktopSearchRef.current?.focus()
+        setSidebarOpen(true)
+        setTimeout(() => desktopSearchRef.current?.focus(), 0)
         return
       }
 
@@ -472,7 +644,12 @@ export default function App() {
   return (
     <div className="h-[100dvh] w-full bg-[#1C1C1E] text-[#F5F5F7] flex flex-col md:flex-row overflow-hidden">
       {/* DESKTOP & TABLET SIDEBAR (Apple Notes 2-pane layout) */}
-      <aside className="hidden md:flex md:w-[260px] lg:w-[296px] xl:w-[316px] shrink-0 flex-col bg-[#202022] border-r border-white/[0.08] h-full">
+      {sidebarOpen && (
+        <>
+          <aside
+            style={{ width: `${sidebarWidth}px` }}
+            className="hidden md:flex shrink-0 flex-col bg-[#202022] border-r border-white/[0.08] h-full"
+          >
         <div className="px-4 pt-4 pb-3 border-b border-white/[0.06] space-y-3">
           <div className="flex items-baseline justify-between">
             <span className="text-[19px] font-bold tracking-[-0.02em] text-[#F5F5F7]">
@@ -583,15 +760,51 @@ export default function App() {
           <span>priyam.fyi</span>
           <span className="text-[#6E6E73]">↑↓ navigate</span>
         </div>
-      </aside>
+          </aside>
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize sidebar"
+            title="Drag to resize (double-click to reset)"
+            onMouseDown={startSidebarResize}
+            onDoubleClick={() => {
+              setSidebarWidth(SIDEBAR_DEFAULT_WIDTH)
+              try {
+                window.localStorage.setItem(
+                  SIDEBAR_STORAGE_KEY,
+                  String(SIDEBAR_DEFAULT_WIDTH),
+                )
+              } catch {
+                // Ignore storage write errors
+              }
+            }}
+            className={`hidden md:block w-[5px] -ml-[3px] z-10 shrink-0 cursor-col-resize transition-colors ${
+              isResizing
+                ? 'bg-[#EAB308]/50'
+                : 'bg-transparent hover:bg-[#EAB308]/35'
+            }`}
+          />
+        </>
+      )}
 
       {/* DESKTOP & TABLET READING PANE */}
       <div className="hidden md:flex flex-1 flex-col h-full bg-[#1C1C1E] min-w-0">
-        <header className="h-[44px] shrink-0 px-5 border-b border-white/[0.06] bg-[#1C1C1E]/90 backdrop-blur-md flex items-center justify-between select-none">
-          <div className="flex items-center gap-1.5 text-[12.5px] text-[#8E8E93] truncate">
-            <span>{activeFolder?.label ?? 'Notes'}</span>
-            <span className="text-[#5A5A5E]">/</span>
-            <span className="text-[#D1D1D6] truncate">{activeNote.title}</span>
+        <header className="h-[44px] shrink-0 px-4 border-b border-white/[0.06] bg-[#1C1C1E]/90 backdrop-blur-md flex items-center justify-between select-none">
+          <div className="flex items-center gap-2 text-[12.5px] text-[#8E8E93] truncate">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen((prev) => !prev)}
+              className="inline-flex items-center justify-center p-1.5 rounded-[7px] text-[#8E8E93] hover:text-[#F5F5F7] hover:bg-white/[0.06] transition-colors cursor-pointer"
+              aria-label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+              title={sidebarOpen ? 'Hide sidebar (Cmd+\)' : 'Show sidebar (Cmd+\)'}
+            >
+              <SidebarIcon />
+            </button>
+            <div className="flex items-center gap-1.5 truncate">
+              <span>{activeFolder?.label ?? 'Notes'}</span>
+              <span className="text-[#5A5A5E]">/</span>
+              <span className="text-[#D1D1D6] truncate">{activeNote.title}</span>
+            </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">

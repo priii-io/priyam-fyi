@@ -1,3 +1,5 @@
+const IMG_BASE = '/blogs/why-your-ugc-videos-die'
+
 export const WRITING_NOTES = {
   'why-your-ugc-videos-die': {
     id: 'why-your-ugc-videos-die',
@@ -6,14 +8,14 @@ export const WRITING_NOTES = {
     title: 'why your ugc videos die',
     dateShort: 'Dec 21, 2026',
     timestamp: 'December 21, 2026',
+    coverImage: `${IMG_BASE}/00-cover.jpg`,
+    coverAlt: 'Abstract concentric wave and red horizon cover for why your ugc videos die',
     preview:
       'stages of awareness for short-form ugc: how to hit 200M+ monthly views without blaming the creator.',
     blocks: [
       {
         type: 'meta',
-        parts: [
-          { text: 'stages of awareness · short-form ugc · ~6 min read' },
-        ],
+        parts: [{ text: 'stages of awareness · short-form ugc · ~6 min read' }],
       },
       {
         type: 'p',
@@ -21,15 +23,25 @@ export const WRITING_NOTES = {
       },
       {
         type: 'p',
-        text: 'for context: this is the exact framework i used at stimuler to hit 200M+ monthly organic views with a handful of creators in india. got 10x installs, and 12x more purchases vs feb 2026.',
+        italic: true,
+        text: 'for context: this is the exact framework i used at Stimuler to hit 200M+ monthly organic views with a handful of creators in india. got 10x installs, and 12x more purchases vs feb 2026.',
       },
       {
         type: 'p',
-        text: 'copying hooks is a quick shortcut, sure, but not a real strategy.',
+        parts: [
+          { text: 'copying hooks is a quick shortcut, sure, but ' },
+          { text: 'not a real strategy.', bold: true },
+        ],
       },
       {
         type: 'p',
-        text: "i've legit seen people run the exact same content piece with the same few hooks to all audiences, be it the ones who have never heard of their problem, or people who are already using a competitor's product. it's like serving an oats bowl when they ordered a pizza.",
+        parts: [
+          { text: "i've legit seen people run the exact same content piece with the " },
+          { text: 'same', italic: true },
+          {
+            text: " few hooks to all audiences, be it the ones who have never heard of their problem, or people who are already using a competitor's product. it's like serving an oats bowl when they ordered a pizza.",
+          },
+        ],
       },
       {
         type: 'p',
@@ -40,8 +52,19 @@ export const WRITING_NOTES = {
         text: 'the missing layer is almost always stages of awareness.',
       },
       {
+        type: 'image',
+        src: `${IMG_BASE}/01-eugene-schwartz.jpg`,
+        alt: 'Eugene Schwartz in the 1960s',
+        caption: 'Eugene Schwartz, 1960s. Source: Medium',
+      },
+      {
         type: 'p',
-        text: "eugene schwartz coined this back in the 60s for print copy, but it maps 1:1 to short-form ugc today. on reels and tiktok, your first 3 seconds (hook + visual format) is your targeting. whoever stops scrolling tells the algorithm who to push the video to next.",
+        parts: [
+          { text: 'eugene schwartz', bold: true },
+          {
+            text: ' coined this back in the 60s for print copy, but it maps 1:1 to short-form ugc today. on reels and tiktok, your first 3 seconds (hook + visual format) is your targeting. whoever stops scrolling tells the algorithm who to push the video to next.',
+          },
+        ],
       },
       {
         type: 'p',
@@ -49,9 +72,12 @@ export const WRITING_NOTES = {
       },
 
       { type: 'h2', text: '1. problem unaware' },
+      { type: 'subhead', text: "they don't even know they have a problem yet." },
       {
-        type: 'p',
-        text: "they don't even know they have a problem yet.",
+        type: 'image',
+        src: `${IMG_BASE}/02-chill-guy.jpg`,
+        alt: 'Chill Guy standing calmly in a field',
+        caption: 'they just chilling',
       },
       {
         type: 'p',
@@ -63,28 +89,40 @@ export const WRITING_NOTES = {
       },
       {
         type: 'p',
-        text: 'look at how oura took over reels and tiktok. nobody outside pro athletes woke up in 2019 caring about hrv and recovery scores. what actually blew it up was creators posting videos like "my ring told me i was stressed at brunch" or "my ring caught my fever two days before i felt sick." people had to realize invisible sleep and recovery drops WERE a measurable problem before anyone cared about wearing a smart ring.',
+        parts: [
+          { text: 'look at how ' },
+          { text: 'oura', bold: true },
+          {
+            text: ' took over reels and tiktok. nobody outside pro athletes woke up in 2019 caring about hrv and recovery scores. what actually blew it up was creators posting videos like "my ring told me i was stressed at brunch" or "my ring caught my fever two days before i felt sick." people had to realize invisible sleep and recovery drops WERE a measurable problem before anyone cared about wearing a smart ring.',
+          },
+        ],
       },
       {
-        type: 'ul',
-        items: [
-          [
-            {
-              text: 'ugc formats that work here: street interviews, relatable skits, day-in-the-life clips, weird stats, disguised storytimes.',
-            },
-          ],
-          [
-            {
-              text: 'the rule: keep the product out of the first half of the video. earn the right to stay in their feed first, then bridge to the problem.',
-            },
-          ],
-        ],
+        type: 'image',
+        src: `${IMG_BASE}/03-oura-grid.jpg`,
+        alt: 'Grid of viral Oura Ring short-form UGC videos',
+        caption: 'oura showed what people were missing',
+      },
+      {
+        type: 'callout',
+        label: 'ugc formats that work here:',
+        text: 'street interviews, relatable skits, day-in-the-life clips, weird stats, disguised storytimes.',
+      },
+      {
+        type: 'callout',
+        label: 'the rule:',
+        text: 'keep the product out of the first half of the video. earn the right to stay in their feed first, then bridge to the problem.',
       },
 
       { type: 'h2', text: '2. problem aware (solution unaware)' },
       {
-        type: 'p',
+        type: 'subhead',
         text: "they know the pain, they feel it deeply. they just don't know a fix like yours exists.",
+      },
+      {
+        type: 'image',
+        src: `${IMG_BASE}/04-this-is-fine.jpg`,
+        alt: 'This is fine dog sitting in a burning room',
       },
       {
         type: 'p',
@@ -96,28 +134,39 @@ export const WRITING_NOTES = {
       },
       {
         type: 'p',
-        text: 'cal ai blew up with this, as you probably already realize (please go read about them if you haven\'t already). millions of people hated tracking calories because typing "150g grilled chicken breast" into myfitnesspal three times a day is just sad after a point. cal ai didn\'t waste 20 seconds explaining what "calorie deficit" is. their hook was just "stop logging food manually," followed by a 2-second clip of someone snapping a photo of their plate and getting the macros instantly. the show and tell worked crazy.',
+        parts: [
+          { text: 'cal ai', bold: true },
+          {
+            text: ' blew up with this, as you probably already realize (please go read about them if you haven\'t already). millions of people hated tracking calories because typing "150g grilled chicken breast" into myfitnesspal three times a day is just sad after a point. cal ai didn\'t waste 20 seconds explaining what "calorie deficit" is. their hook was just "stop logging food manually," followed by a 2-second clip of someone snapping a photo of their plate and getting the macros instantly. the show and tell worked crazy.',
+          },
+        ],
       },
       {
-        type: 'ul',
-        items: [
-          [
-            {
-              text: 'ugc formats that work here: "pov: you\'re still doing x manually," old-way vs. new-way split screens, green-screen rants, "why is nobody talking about this" demos.',
-            },
-          ],
-          [
-            {
-              text: 'the rule: show the annoying workaround in seconds 0 to 3, flash the new way by second 5.',
-            },
-          ],
-        ],
+        type: 'image',
+        src: `${IMG_BASE}/05-cal-ai-grid.jpg`,
+        alt: 'Grid of viral Cal AI short-form UGC videos',
+        caption: 'Cal AI blew up closing the gap',
+      },
+      {
+        type: 'callout',
+        label: 'ugc formats that work here:',
+        text: '"pov: you\'re still doing x manually," old-way vs. new-way split screens, green-screen rants, "why is nobody talking about this" demos.',
+      },
+      {
+        type: 'callout',
+        label: 'the rule:',
+        text: 'show the annoying workaround in seconds 0 to 3, flash the new way by second 5.',
       },
 
       { type: 'h2', text: '3. solution aware' },
       {
-        type: 'p',
+        type: 'subhead',
         text: "they know the category exists and they're window shopping or they use your competitor.",
+      },
+      {
+        type: 'image',
+        src: `${IMG_BASE}/06-distracted-boyfriend.jpg`,
+        alt: 'Distracted boyfriend meme representing competitor switching',
       },
       {
         type: 'p',
@@ -136,25 +185,25 @@ export const WRITING_NOTES = {
         text: 'think about all the "i tested 5 ai note-takers so you don\'t have to" reels, or creators running a 20-second split screen against the default everyone already uses (like showing why they dropped google for perplexity to get one cited answer instead of ten seo-bloated links). the viewer gets clarity in two seconds instead of digging through an app store page wondering if it beats what they already pay for.',
       },
       {
-        type: 'ul',
-        items: [
-          [
-            {
-              text: 'ugc formats that work here: head-to-head comparisons, "why i switched from [competitor]," honest tier lists, side-by-side speed tests.',
-            },
-          ],
-          [
-            {
-              text: 'the rule: expect a lower view ceiling than stages 1 and 2, and a much higher install rate. these videos crush on organic search and paid ugc whitelisting.',
-            },
-          ],
-        ],
+        type: 'callout',
+        label: 'ugc formats that work here:',
+        text: 'head-to-head comparisons, "why i switched from [competitor]," honest tier lists, side-by-side speed tests.',
+      },
+      {
+        type: 'callout',
+        label: 'the rule:',
+        text: 'expect a lower view ceiling than stages 1 and 2, and a much higher install rate. these videos crush on organic search and paid ugc whitelisting.',
       },
 
       { type: 'h2', text: '4. product aware' },
       {
-        type: 'p',
+        type: 'subhead',
         text: "they already know you, they're on the fence, lurking like a stalker.",
+      },
+      {
+        type: 'image',
+        src: `${IMG_BASE}/07-jim-blinds.jpg`,
+        alt: 'Jim peering through window blinds meme',
       },
       {
         type: 'p',
@@ -165,64 +214,79 @@ export const WRITING_NOTES = {
         text: "showing them another generic top-of-funnel hook is a sorry waste. they already know what you do. they're stalling on price, trust, or pure laziness.",
       },
       {
-        type: 'ul',
-        items: [
-          [
-            {
-              text: 'ugc formats that work here: pinned videos on your brand page, "how i actually use this every day," comment-reply videos answering "is it free?" or "does it actually work for x?," and clean limited-time offer clips for urgency.',
-            },
-          ],
-          [
-            {
-              text: 'the rule: stop chasing viral views on stage 4. its entire job is closing profile stalkers and warm viewers who already saw your stage 1 or 2 videos twice.',
-            },
-          ],
-        ],
+        type: 'callout',
+        label: 'ugc formats that work here:',
+        text: 'pinned videos on your brand page, "how i actually use this every day," comment-reply videos answering "is it free?" or "does it actually work for x?," and clean limited-time offer clips for urgency.',
+      },
+      {
+        type: 'callout',
+        label: 'the rule:',
+        text: 'stop chasing viral views on stage 4. its entire job is closing profile stalkers and warm viewers who already saw your stage 1 or 2 videos twice.',
       },
 
       { type: 'h2', text: 'same solution, but 4 different first 3 seconds' },
+      {
+        type: 'image',
+        src: `${IMG_BASE}/08-four-hooks-timeline.jpg`,
+        alt: 'Branching timeline representing four distinct opening hooks',
+      },
       {
         type: 'p',
         text: "say you're briefing creators for an ai voice-dictation app (👀) for laptops. you can work with four totally different opening lines:",
       },
       {
-        type: 'ul',
-        items: [
-          [
-            {
-              text: 'problem unaware: "you spend 3 hours a day typing stuff you could\'ve said out loud in 20 minutes"',
-            },
-          ],
-          [
-            {
-              text: 'problem aware: "if your brain moves faster than your fingers, stop typing your slack replies manually"',
-            },
-          ],
-          [
-            {
-              text: 'solution aware: "apple dictation butchers half your sentences. watch what happens when i say the same thing here"',
-            },
-          ],
-          [
-            {
-              text: 'product aware: "for everyone asking if it works offline, we just dropped local mode + a 14-day free trial this week"',
-            },
-          ],
-        ],
+        type: 'p',
+        text: '- problem unaware: "you spend 3 hours a day typing stuff you could\'ve said out loud in 20 minutes"',
+      },
+      {
+        type: 'p',
+        text: '- problem aware: "if your brain moves faster than your fingers, stop typing your slack replies manually"',
+      },
+      {
+        type: 'p',
+        text: '- solution aware: "apple dictation butchers half your sentences. watch what happens when i say the same thing here"',
+      },
+      {
+        type: 'p',
+        text: '- product aware: "for everyone asking if it works offline, we just dropped local mode + a 14-day free trial this week"',
       },
       {
         type: 'p',
         text: 'notice how the first hook would bore a warm profile visitor, and the fourth hook would die in 300-view jail on a cold feed.',
       },
 
-      { type: 'h2', text: 'where most ugc funnels actually break' },
+      {
+        type: 'h2',
+        parts: [
+          { text: 'where most ugc funnels ' },
+          { text: 'actually', italic: true },
+          { text: ' break' },
+        ],
+      },
       {
         type: 'p',
         text: 'getting the reel right is only half of it. you need to fix the pipeline for when someone gets curious and taps your profile or searches the app store.',
       },
       {
         type: 'p',
-        text: 'if a stage 2 reel pops off and sends 30,000 people to your page, your 3 pinned videos and bio look like a dead corporate brochure instead of a solid stage 3 and 4 proof.',
+        parts: [
+          { text: 'if a stage 2 reel pops off and sends 30,000 people to your page, your 3 pinned videos and bio look like a ' },
+          { text: 'dead corporate brochure', italic: true },
+          { text: ' instead of a solid stage 3 and 4 proof.' },
+        ],
+      },
+      {
+        type: 'p',
+        parts: [
+          { text: 'and this is ' },
+          { text: 'exactly', italic: true },
+          { text: ' how it looks like:' },
+        ],
+      },
+      {
+        type: 'image',
+        src: `${IMG_BASE}/09-horse-drawing.jpg`,
+        alt: 'Unfinished horse drawing meme showing a polished start and broken finish',
       },
       {
         type: 'p',
@@ -232,7 +296,10 @@ export const WRITING_NOTES = {
       { type: 'h2', text: 'how to run this with creators?' },
       {
         type: 'p',
-        text: 'the best creators are the ones with real autonomy. give them the map so they can think for themselves instead of reading scripts like robots.',
+        parts: [
+          { text: 'the best creators are the ones with real autonomy.', italic: true },
+          { text: ' give them the map so they can think for themselves instead of reading scripts like robots.' },
+        ],
       },
       {
         type: 'p',
@@ -269,49 +336,15 @@ export const WRITING_NOTES = {
         type: 'p',
         parts: [
           {
-            text: 'if you want the sequel on why all this reach still dies without the right product and paywall, read my piece on ',
+            text: 'if you want the sequel on why all this reach still dies without the right product and paywall, read my piece on reach vs growth next: ',
           },
           {
-            text: 'reach vs growth ↗',
+            text: 'reach ≠ growth ↗',
             portfolioHash: 'blog/consumer-distribution-india',
           },
-          { text: ' next.' },
         ],
       },
 
-      { type: 'h2', text: 'who am i?' },
-      {
-        type: 'p',
-        parts: [
-          { text: "i'm priyam. i am the founding growth strategist at " },
-          { text: '@StimulerApp', href: 'https://stimuler.tech' },
-          {
-            text: '. grew organic revenue for india by 3.5x in 3 months being heavily ugc pilled.',
-          },
-        ],
-      },
-      {
-        type: 'p',
-        text: 'before this, i spent 5+ years straight running content strategy and post-production for dr ritesh malik, think school, arjun vaidya, ground zero (famous studios) along with 50+ founder, vc, and consumer brand projects (2B+ organic impressions).',
-      },
-      {
-        type: 'p',
-        text: 'i write about consumer distribution, ugc systems, and paid creatives.',
-      },
-      {
-        type: 'p',
-        muted: true,
-        parts: [
-          { text: '@priii_io', href: 'https://x.com/priii_io' },
-          { text: ' | ' },
-          { text: 'priyam.fyi', noteId: 'start-here' },
-        ],
-      },
-      {
-        type: 'p',
-        muted: true,
-        text: "share this with your creative strategist for results in 21 days because i'm a bengali and i know black magic.",
-      },
     ],
   },
 }
