@@ -11,7 +11,7 @@ export const WRITING_NOTES = {
     coverImage: `${IMG_BASE}/00-cover.jpg`,
     coverAlt: 'Abstract concentric wave and red horizon cover for why your ugc videos die',
     preview:
-      'stages of awareness for short-form ugc: how to hit 200M+ monthly views without blaming the creator.',
+      'stages of awareness for short-form ugc: how we hit 1B+ organic views this year without blaming the creator.',
     blocks: [
       {
         type: 'meta',
@@ -23,11 +23,6 @@ export const WRITING_NOTES = {
       },
       {
         type: 'p',
-        italic: true,
-        text: 'for context: this is the exact framework i used at Stimuler to hit 200M+ monthly organic views with a handful of creators in india. got 10x installs, and 12x more purchases vs feb 2026.',
-      },
-      {
-        type: 'p',
         parts: [
           { text: 'copying hooks is a quick shortcut, sure, but ' },
           { text: 'not a real strategy.', bold: true },
@@ -35,8 +30,13 @@ export const WRITING_NOTES = {
       },
       {
         type: 'p',
+        italic: true,
+        text: 'and this is the foundational framework i used at Stimuler to hit 1B+ organic views this year (200M-250M+/mo) with a handful of creators in india. and it got us 10x installs, and 12x more purchases vs feb 2026.',
+      },
+      {
+        type: 'p',
         parts: [
-          { text: "i've legit seen people run the exact same content piece with the " },
+          { text: "the problem is: i've legit seen people run the exact same content piece with the " },
           { text: 'same', italic: true },
           {
             text: " few hooks to all audiences, be it the ones who have never heard of their problem, or people who are already using a competitor's product. it's like serving an oats bowl when they ordered a pizza.",
