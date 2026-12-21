@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ALL_NOTE_IDS, FOLDERS, NOTES, noteMatchesQuery } from './data/notesData'
 
 const DEFAULT_NOTE_ID = 'start-here'
@@ -106,7 +106,7 @@ function BackChevron() {
     <svg
       viewBox="0 0 12 20"
       fill="none"
-      className="w-[10px] h-[17px] shrink-0 -ml-0.5"
+      className="w-[10px] h-[17px] shrink-0 -ml-0.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]"
       aria-hidden="true"
     >
       <path
@@ -125,7 +125,7 @@ function ShareIcon() {
     <svg
       viewBox="0 0 20 20"
       fill="none"
-      className="w-[17px] h-[17px] shrink-0"
+      className="w-[17px] h-[17px] shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]"
       aria-hidden="true"
     >
       <path
@@ -439,6 +439,9 @@ export default function App() {
   const [mobileNavDir, setMobileNavDir] = useState(null)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [mobileSearchTouched, setMobileSearchTouched] = useState(false)
+  const [shareMorphTouched, setShareMorphTouched] = useState(false)
+  const [noteChromeCompact, setNoteChromeCompact] = useState(false)
+  const [homeSearchCompact, setHomeSearchCompact] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [copiedNoteId, setCopiedNoteId] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(true)
@@ -497,6 +500,10 @@ export default function App() {
   const desktopReaderRef = useRef(null)
   const mobileReaderRef = useRef(null)
   const mobileHomeRef = useRef(null)
+  const homeScrollTopRef = useRef(0)
+  const noteLastScrollTopRef = useRef(0)
+  const homeLastScrollTopRef = useRef(0)
+  const homeScrollIdleTimerRef = useRef(null)
   const desktopSearchRef = useRef(null)
   const mobileSearchRef = useRef(null)
   const copyTimerRef = useRef(null)
@@ -504,6 +511,7 @@ export default function App() {
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+      if (homeScrollIdleTimerRef.current) clearTimeout(homeScrollIdleTimerRef.current)
     }
   }, [])
 
@@ -518,23 +526,71 @@ export default function App() {
         : `${activeNote.title} · priyam.fyi`
   }, [activeNote.id, activeNote.title])
 
-  const resetScrollTop = useCallback(() => {
+  // Restore exact Home scroll position whenever returning to mobile home (button or Safari swipe-back)
+  useLayoutEffect(() => {
+    if (mobileView === 'home' && mobileHomeRef.current) {
+      mobileHomeRef.current.scrollTop = homeScrollTopRef.current
+    }
+  }, [mobileView])
+
+  const resetReaderScrollTop = useCallback(() => {
     if (desktopReaderRef.current) desktopReaderRef.current.scrollTop = 0
     if (mobileReaderRef.current) mobileReaderRef.current.scrollTop = 0
-    if (mobileHomeRef.current) mobileHomeRef.current.scrollTop = 0
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'instant' })
+    noteLastScrollTopRef.current = 0
+    setNoteChromeCompact(false)
+  }, [])
+
+  const handleMobileNoteScroll = useCallback((event) => {
+    const top = event.currentTarget.scrollTop
+    const delta = top - noteLastScrollTopRef.current
+    noteLastScrollTopRef.current = top
+    if (top <= 56) {
+      setNoteChromeCompact(false)
+    } else if (delta > 6) {
+      setNoteChromeCompact(true)
+    } else if (delta < -6) {
+      setNoteChromeCompact(false)
     }
   }, [])
+
+  const handleMobileHomeScroll = useCallback(
+    (event) => {
+      const top = event.currentTarget.scrollTop
+      homeScrollTopRef.current = top
+      const delta = top - homeLastScrollTopRef.current
+      homeLastScrollTopRef.current = top
+
+      if (mobileSearchOpen) return
+
+      if (top <= 48 || delta < -6) {
+        setHomeSearchCompact(false)
+      } else if (delta > 8) {
+        setHomeSearchCompact(true)
+      }
+
+      if (homeScrollIdleTimerRef.current) {
+        clearTimeout(homeScrollIdleTimerRef.current)
+      }
+      homeScrollIdleTimerRef.current = setTimeout(() => {
+        setHomeSearchCompact(false)
+      }, 360)
+    },
+    [mobileSearchOpen],
+  )
 
   const selectNote = useCallback(
     (noteId, { pushHistory = true, animateMobile = true } = {}) => {
       if (!NOTES[noteId]) return
       const isHome = noteId === DEFAULT_NOTE_ID
+      if (!isHome && mobileHomeRef.current) {
+        homeScrollTopRef.current = mobileHomeRef.current.scrollTop
+      }
       if (animateMobile) setMobileNavDir(isHome ? 'back' : 'forward')
       setActiveNoteId(noteId)
       setMobileView(isHome ? 'home' : 'note')
       setMobileSearchOpen(false)
+      setHomeSearchCompact(false)
+      setShareMorphTouched(false)
       if (typeof window !== 'undefined') {
         const nextUrl = isHome ? window.location.pathname : `#${noteId}`
         const currentUrl =
@@ -553,15 +609,20 @@ export default function App() {
           )
         }
       }
-      resetScrollTop()
+      if (!isHome) {
+        resetReaderScrollTop()
+      } else if (desktopReaderRef.current) {
+        desktopReaderRef.current.scrollTop = 0
+      }
     },
-    [resetScrollTop],
+    [resetReaderScrollTop],
   )
 
   const openMobileHome = useCallback(() => {
     setMobileNavDir('back')
     setMobileView('home')
     setActiveNoteId(DEFAULT_NOTE_ID)
+    setHomeSearchCompact(false)
     if (typeof window !== 'undefined' && window.location.hash) {
       window.history.pushState(
         { noteId: DEFAULT_NOTE_ID, mobileView: 'home' },
@@ -573,8 +634,9 @@ export default function App() {
 
   const openMobileSearch = useCallback(() => {
     setMobileSearchTouched(true)
+    setHomeSearchCompact(false)
     setMobileSearchOpen(true)
-    setTimeout(() => mobileSearchRef.current?.focus(), 60)
+    setTimeout(() => mobileSearchRef.current?.focus(), 70)
   }, [])
 
   const closeOrClearMobileSearch = useCallback(() => {
@@ -591,19 +653,26 @@ export default function App() {
   useEffect(() => {
     const syncFromHistory = (event) => {
       if (event?.state?.mobileView) {
-        const nextView = event.state.mobileView === 'list' ? 'home' : event.state.mobileView
-        setMobileNavDir(nextView === 'home' ? 'back' : 'forward')
+        const nextView =
+          event.state.mobileView === 'list' ? 'home' : event.state.mobileView
+        // Skip our CSS slide when returning via Safari's native swipe-back gesture
+        setMobileNavDir(null)
         setMobileView(nextView)
         if (event.state.noteId && NOTES[event.state.noteId]) {
           setActiveNoteId(event.state.noteId)
         }
+        if (nextView === 'note') {
+          resetReaderScrollTop()
+        }
       } else {
         const parsed = parseHashState()
-        setMobileNavDir(parsed.mobileView === 'home' ? 'back' : 'forward')
+        setMobileNavDir(null)
         setMobileView(parsed.mobileView)
         setActiveNoteId(parsed.noteId)
+        if (parsed.mobileView === 'note') {
+          resetReaderScrollTop()
+        }
       }
-      resetScrollTop()
     }
 
     window.addEventListener('popstate', syncFromHistory)
@@ -612,7 +681,7 @@ export default function App() {
       window.removeEventListener('popstate', syncFromHistory)
       window.removeEventListener('hashchange', syncFromHistory)
     }
-  }, [resetScrollTop])
+  }, [resetReaderScrollTop])
 
   const filteredFolders = useMemo(() => {
     return FOLDERS.map((folder) => ({
@@ -734,6 +803,8 @@ export default function App() {
       }
     }
     if (copied) {
+      setShareMorphTouched(true)
+      setNoteChromeCompact(false)
       setCopiedNoteId(activeNote.id)
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
       copyTimerRef.current = setTimeout(() => setCopiedNoteId(null), 1800)
@@ -963,47 +1034,242 @@ export default function App() {
         </main>
       </div>
 
-      {/* MOBILE VIEW (Unified Home + Note Reader with Liquid Glass & elastic search) */}
+      {/* MOBILE VIEW (Keep Home mounted behind Note overlay to preserve exact Safari scroll position) */}
       <div className="flex md:hidden relative flex-col h-full w-full bg-black overflow-hidden">
-        {mobileView === 'note' ? (
+        {/* MOBILE HOME LAYER (always mounted so scrollTop survives Safari swipe-back) */}
+        <div
+          aria-hidden={mobileView === 'note'}
+          className={`absolute inset-0 flex flex-col h-full w-full bg-black ${
+            mobileView === 'note'
+              ? 'pointer-events-none invisible'
+              : mobileNavDir === 'back'
+                ? 'ios-slide-in-left'
+                : ''
+          }`}
+        >
+          <main
+            ref={mobileHomeRef}
+            onScroll={handleMobileHomeScroll}
+            className="flex-1 overflow-y-auto px-5 pt-[max(2.6rem,calc(env(safe-area-inset-top)+1.5rem))] pb-[max(7rem,calc(env(safe-area-inset-bottom)+5.5rem))] bg-black"
+          >
+            {!isMobileFiltering && (
+              <section className="space-y-4 text-[15.5px] leading-[1.62] text-[#E5E5EA]">
+                <h1 className="flex items-start gap-2.5 text-[30px] font-bold tracking-[-0.025em] leading-[1.16] text-[#F5F5F7] mb-4">
+                  <span
+                    aria-hidden="true"
+                    className="text-[28px] leading-none mt-[2px] shrink-0"
+                  >
+                    {homeNote.emoji}
+                  </span>
+                  <span>{homeNote.title}</span>
+                </h1>
+
+                <p>
+                  <InlineParts
+                    parts={homeNote.blocks[0].parts}
+                    onSelectNote={selectNote}
+                  />
+                </p>
+
+                <p>
+                  <InlineParts
+                    parts={homeNote.blocks[1].parts}
+                    onSelectNote={selectNote}
+                  />
+                </p>
+
+                <p className="pt-1 text-[#D1D1D6]">
+                  {homeNote.blocks[5].text}
+                </p>
+
+                <p className="pt-0.5">
+                  <InlineParts
+                    parts={homeNote.blocks[6].parts}
+                    onSelectNote={selectNote}
+                  />
+                </p>
+
+                <div aria-hidden="true" className="pt-1">
+                  <div className="h-px w-full bg-white/[0.1]" />
+                </div>
+              </section>
+            )}
+
+            <div className={isMobileFiltering ? 'space-y-6 pt-2' : 'space-y-6 pt-4'}>
+              {mobileHomeFolders.length === 0 ? (
+                <p className="text-[14px] text-[#8E8E93] text-center py-12">
+                  No matching notes.
+                </p>
+              ) : (
+                mobileHomeFolders.map((folder) => (
+                  <section key={folder.id} className="space-y-2.5">
+                    <h2 className="px-1 text-[19px] font-bold tracking-[-0.015em] text-[#F5F5F7]">
+                      {folder.label}
+                    </h2>
+
+                    <div className="rounded-[22px] bg-[#1C1C1E] overflow-hidden">
+                      {folder.notes.map((note, idx) => {
+                        const hasDivider = idx < folder.notes.length - 1
+                        return (
+                          <div key={note.id}>
+                            <button
+                              type="button"
+                              onClick={() => selectNote(note.id)}
+                              className="w-full text-left px-4 py-3.5 active:bg-white/[0.08] transition-colors cursor-pointer"
+                            >
+                              <div className="flex items-center gap-2 text-[16px] font-semibold text-[#F5F5F7]">
+                                <span
+                                  aria-hidden="true"
+                                  className="text-[15px] shrink-0"
+                                >
+                                  {note.emoji}
+                                </span>
+                                <span className="truncate">{note.title}</span>
+                              </div>
+                              <div className="flex items-center gap-2 mt-0.5 text-[14px] text-[#98989D] truncate">
+                                <span className="shrink-0">{note.dateShort}</span>
+                                <span className="truncate text-[#8E8E93]">
+                                  {note.preview}
+                                </span>
+                              </div>
+                            </button>
+                            {hasDivider && (
+                              <div
+                                aria-hidden="true"
+                                className="ml-4 h-px bg-white/[0.08]"
+                              />
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </section>
+                ))
+              )}
+            </div>
+          </main>
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-0 inset-x-0 z-10 h-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))] edge-fade-bottom-mobile-note"
+          />
+
+          {/* Bottom-right Elastic Jelly Liquid Glass Search (Circle -> Full-Width Pill) */}
+          <div className="pointer-events-none absolute bottom-0 inset-x-0 z-20 px-4 pb-[max(0.85rem,calc(env(safe-area-inset-bottom)+0.35rem))] flex justify-end">
+            <div
+              className={`pointer-events-auto liquid-glass liquid-glass-spring h-[48px] rounded-full flex items-center ${
+                mobileSearchOpen
+                  ? 'w-full px-4 gap-2.5 border-white/[0.22]'
+                  : `w-[48px] justify-center liquid-glass-interactive ${
+                      homeSearchCompact ? 'scale-[0.88] translate-y-[2px] opacity-80' : ''
+                    }`
+              } ${
+                mobileSearchTouched
+                  ? mobileSearchOpen
+                    ? 'liquid-jelly-open'
+                    : 'liquid-jelly-close'
+                  : ''
+              }`}
+            >
+              {mobileSearchOpen ? (
+                <>
+                  <SearchIcon className="w-4 h-4 text-[#D1D1D6] shrink-0" />
+                  <input
+                    ref={mobileSearchRef}
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search notes..."
+                    aria-label="Search notes"
+                    className="w-full bg-transparent text-[16px] text-[#F5F5F7] placeholder-[#8E8E93] focus:outline-none transition-opacity duration-200"
+                  />
+                  <button
+                    type="button"
+                    onClick={closeOrClearMobileSearch}
+                    aria-label={searchQuery ? 'Clear search' : 'Close search'}
+                    className="w-7 h-7 rounded-full inline-flex items-center justify-center text-[13px] text-[#AEAEB2] active:text-white active:bg-white/[0.1] shrink-0 cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={openMobileSearch}
+                  aria-label="Search notes"
+                  className="w-full h-full inline-flex items-center justify-center text-[#F5F5F7] cursor-pointer"
+                >
+                  <SearchIcon className="w-[18px] h-[18px] text-[#F5F5F7] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* MOBILE NOTE READER OVERLAY */}
+        {mobileView === 'note' && (
           <div
             key={`note-${activeNote.id}`}
-            className={`relative flex flex-col h-full w-full bg-black ${
+            className={`absolute inset-0 z-10 flex flex-col h-full w-full bg-black ${
               mobileNavDir === 'forward' ? 'ios-slide-in-right' : ''
             }`}
           >
-            <header className="pointer-events-none absolute top-0 inset-x-0 z-20 edge-fade-top-mobile flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-6">
-              <button
-                type="button"
-                onClick={openMobileHome}
-                aria-label="Back to home"
-                className="pointer-events-auto liquid-glass liquid-glass-interactive w-[42px] h-[42px] rounded-full inline-flex items-center justify-center text-[#F5F5F7] cursor-pointer"
-              >
-                <BackChevron />
-              </button>
-
-              <button
-                type="button"
-                onClick={copyActiveNoteLink}
-                aria-label="Copy link to this note"
-                className={`pointer-events-auto liquid-glass liquid-glass-interactive h-[42px] rounded-full inline-flex items-center justify-center gap-1.5 text-[#F5F5F7] cursor-pointer transition-all ${
-                  isCopied ? 'px-3.5' : 'w-[42px]'
+            <header className="pointer-events-none absolute top-0 inset-x-0 z-20 edge-fade-top-mobile flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-7">
+              <div
+                className={`liquid-chrome-breath ${
+                  noteChromeCompact ? 'scale-[0.86] -translate-y-[2px] opacity-75' : 'scale-100 translate-y-0 opacity-100'
                 }`}
               >
-                {isCopied ? (
-                  <>
-                    <CheckIcon className="w-4 h-4 shrink-0 text-[#EAB308]" />
-                    <span className="text-[13px] font-medium text-[#F5F5F7]">
-                      Copied
-                    </span>
-                  </>
-                ) : (
-                  <ShareIcon />
-                )}
-              </button>
+                <button
+                  type="button"
+                  onClick={openMobileHome}
+                  aria-label="Back to home"
+                  className="pointer-events-auto liquid-glass liquid-glass-interactive w-[42px] h-[42px] rounded-full inline-flex items-center justify-center text-[#F5F5F7] cursor-pointer"
+                >
+                  <BackChevron />
+                </button>
+              </div>
+
+              <div
+                className={`liquid-chrome-breath ${
+                  noteChromeCompact && !isCopied
+                    ? 'scale-[0.86] -translate-y-[2px] opacity-75'
+                    : 'scale-100 translate-y-0 opacity-100'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={copyActiveNoteLink}
+                  aria-label="Copy link to this note"
+                  className={`pointer-events-auto liquid-glass liquid-glass-spring liquid-glass-interactive h-[42px] rounded-full inline-flex items-center justify-center whitespace-nowrap text-[#F5F5F7] cursor-pointer ${
+                    isCopied ? 'w-[98px] px-3 gap-1.5 border-white/[0.22]' : 'w-[42px]'
+                  } ${
+                    shareMorphTouched
+                      ? isCopied
+                        ? 'liquid-jelly-open'
+                        : 'liquid-jelly-close'
+                      : ''
+                  }`}
+                >
+                  {isCopied ? (
+                    <>
+                      <CheckIcon className="w-4 h-4 shrink-0 text-[#EAB308] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
+                      <span className="text-[13px] font-medium text-[#F5F5F7]">
+                        Copied
+                      </span>
+                    </>
+                  ) : (
+                    <ShareIcon />
+                  )}
+                </button>
+              </div>
             </header>
 
-            <main ref={mobileReaderRef} className="flex-1 overflow-y-auto bg-black">
+            <main
+              ref={mobileReaderRef}
+              onScroll={handleMobileNoteScroll}
+              className="flex-1 overflow-y-auto bg-black"
+            >
               <NoteContent note={activeNote} onSelectNote={selectNote} />
             </main>
 
@@ -1011,174 +1277,6 @@ export default function App() {
               aria-hidden="true"
               className="pointer-events-none absolute bottom-0 inset-x-0 z-20 h-[max(5.25rem,calc(env(safe-area-inset-bottom)+4.25rem))] edge-fade-bottom-mobile-note"
             />
-          </div>
-        ) : (
-          <div
-            key="mobile-home"
-            className={`relative flex flex-col h-full w-full bg-black ${
-              mobileNavDir === 'back' ? 'ios-slide-in-left' : ''
-            }`}
-          >
-            <main
-              ref={mobileHomeRef}
-              className="flex-1 overflow-y-auto px-5 pt-[max(2.6rem,calc(env(safe-area-inset-top)+1.5rem))] pb-[max(7rem,calc(env(safe-area-inset-bottom)+5.5rem))] bg-black"
-            >
-              {/* Intro bio block (auto-hides while filtering search so results jump to the top) */}
-              {!isMobileFiltering && (
-                <section className="space-y-4 text-[15.5px] leading-[1.62] text-[#E5E5EA]">
-                  <h1 className="flex items-start gap-2.5 text-[30px] font-bold tracking-[-0.025em] leading-[1.16] text-[#F5F5F7] mb-4">
-                    <span
-                      aria-hidden="true"
-                      className="text-[28px] leading-none mt-[2px] shrink-0"
-                    >
-                      {homeNote.emoji}
-                    </span>
-                    <span>{homeNote.title}</span>
-                  </h1>
-
-                  <p>
-                    <InlineParts
-                      parts={homeNote.blocks[0].parts}
-                      onSelectNote={selectNote}
-                    />
-                  </p>
-
-                  <p>
-                    <InlineParts
-                      parts={homeNote.blocks[1].parts}
-                      onSelectNote={selectNote}
-                    />
-                  </p>
-
-                  <p className="pt-1 text-[#D1D1D6]">
-                    {homeNote.blocks[5].text}
-                  </p>
-
-                  <p className="pt-0.5">
-                    <InlineParts
-                      parts={homeNote.blocks[6].parts}
-                      onSelectNote={selectNote}
-                    />
-                  </p>
-
-                  <div
-                    aria-hidden="true"
-                    className="pt-1"
-                  >
-                    <div className="h-px w-full bg-white/[0.1]" />
-                  </div>
-                </section>
-              )}
-
-              {/* Apple Notes Folder Cards (Writing, Work, Off the Clock) */}
-              <div className={isMobileFiltering ? 'space-y-6 pt-2' : 'space-y-6 pt-4'}>
-                {mobileHomeFolders.length === 0 ? (
-                  <p className="text-[14px] text-[#8E8E93] text-center py-12">
-                    No matching notes.
-                  </p>
-                ) : (
-                  mobileHomeFolders.map((folder) => (
-                    <section key={folder.id} className="space-y-2.5">
-                      <h2 className="px-1 text-[19px] font-bold tracking-[-0.015em] text-[#F5F5F7]">
-                        {folder.label}
-                      </h2>
-
-                      <div className="rounded-[22px] bg-[#1C1C1E] overflow-hidden">
-                        {folder.notes.map((note, idx) => {
-                          const hasDivider = idx < folder.notes.length - 1
-                          return (
-                            <div key={note.id}>
-                              <button
-                                type="button"
-                                onClick={() => selectNote(note.id)}
-                                className="w-full text-left px-4 py-3.5 active:bg-white/[0.08] transition-colors cursor-pointer"
-                              >
-                                <div className="flex items-center gap-2 text-[16px] font-semibold text-[#F5F5F7]">
-                                  <span
-                                    aria-hidden="true"
-                                    className="text-[15px] shrink-0"
-                                  >
-                                    {note.emoji}
-                                  </span>
-                                  <span className="truncate">{note.title}</span>
-                                </div>
-                                <div className="flex items-center gap-2 mt-0.5 text-[14px] text-[#98989D] truncate">
-                                  <span className="shrink-0">{note.dateShort}</span>
-                                  <span className="truncate text-[#8E8E93]">
-                                    {note.preview}
-                                  </span>
-                                </div>
-                              </button>
-                              {hasDivider && (
-                                <div
-                                  aria-hidden="true"
-                                  className="ml-4 h-px bg-white/[0.08]"
-                                />
-                              )}
-                            </div>
-                          )
-                        })}
-                      </div>
-                    </section>
-                  ))
-                )}
-              </div>
-            </main>
-
-            {/* Smooth bottom gradient fade above Safari's bar */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-0 inset-x-0 z-10 h-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))] edge-fade-bottom-mobile-note"
-            />
-
-            {/* Bottom-right Elastic Jelly Liquid Glass Search (Circle -> Full-Width Pill) */}
-            <div className="pointer-events-none absolute bottom-0 inset-x-0 z-20 px-4 pb-[max(0.95rem,calc(env(safe-area-inset-bottom)+0.45rem))] flex justify-end">
-              <div
-                className={`pointer-events-auto liquid-glass liquid-glass-spring h-[48px] rounded-full flex items-center ${
-                  mobileSearchOpen
-                    ? 'w-full px-4 gap-2.5 border-white/[0.22]'
-                    : 'w-[48px] justify-center liquid-glass-interactive'
-                } ${
-                  mobileSearchTouched
-                    ? mobileSearchOpen
-                      ? 'liquid-jelly-open'
-                      : 'liquid-jelly-close'
-                    : ''
-                }`}
-              >
-                {mobileSearchOpen ? (
-                  <>
-                    <SearchIcon className="w-4 h-4 text-[#D1D1D6] shrink-0" />
-                    <input
-                      ref={mobileSearchRef}
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search notes..."
-                      aria-label="Search notes"
-                      className="w-full bg-transparent text-[16px] text-[#F5F5F7] placeholder-[#8E8E93] focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={closeOrClearMobileSearch}
-                      aria-label={searchQuery ? 'Clear search' : 'Close search'}
-                      className="w-7 h-7 rounded-full inline-flex items-center justify-center text-[13px] text-[#AEAEB2] active:text-white active:bg-white/[0.1] shrink-0 cursor-pointer"
-                    >
-                      ✕
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={openMobileSearch}
-                    aria-label="Search notes"
-                    className="w-full h-full inline-flex items-center justify-center text-[#F5F5F7] cursor-pointer"
-                  >
-                    <SearchIcon className="w-[18px] h-[18px] text-[#F5F5F7]" />
-                  </button>
-                )}
-              </div>
-            </div>
           </div>
         )}
       </div>
