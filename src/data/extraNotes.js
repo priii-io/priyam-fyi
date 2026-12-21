@@ -121,7 +121,7 @@ export const EXTRA_NOTES = {
       { type: 'h2', text: 'tinkering & sundays' },
       {
         type: 'p',
-        text: "i don't have a coding background, which somehow makes building small no-code tools even more fun. whenever an off-the-shelf app feels bloated or overpriced, i end up wiring together local offline macos workflows (like whisper + minutes transcription pipelines) or small internal ai bots just to scratch my own itch.",
+        text: 'whenever an off-the-shelf app feels bloated or overpriced, i end up wiring together local offline macos workflows (like whisper + minutes transcription pipelines) or small internal ai bots just to scratch my own itch.',
       },
       {
         type: 'p',

@@ -18,6 +18,20 @@ function parseHashState() {
   return { noteId: DEFAULT_NOTE_ID, mobileView: 'note' }
 }
 
+function handleGlassPointerMove(event) {
+  if (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return
+  }
+  const rect = event.currentTarget.getBoundingClientRect()
+  const x = ((event.clientX - rect.left) / rect.width) * 100
+  const y = ((event.clientY - rect.top) / rect.height) * 100
+  event.currentTarget.style.setProperty('--lg-x', `${x.toFixed(1)}%`)
+  event.currentTarget.style.setProperty('--lg-y', `${y.toFixed(1)}%`)
+}
+
 function FolderIcon({ open }) {
   return (
     <svg
@@ -68,12 +82,12 @@ function ChevronIcon({ open }) {
   )
 }
 
-function SearchIcon() {
+function SearchIcon({ className = 'w-3.5 h-3.5 text-[#8E8E93] shrink-0' }) {
   return (
     <svg
       viewBox="0 0 16 16"
       fill="none"
-      className="w-3.5 h-3.5 text-[#8E8E93] shrink-0"
+      className={className}
       aria-hidden="true"
     >
       <circle cx="7" cy="7" r="4.75" stroke="currentColor" strokeWidth="1.5" />
@@ -92,13 +106,32 @@ function BackChevron() {
     <svg
       viewBox="0 0 12 20"
       fill="none"
-      className="w-[11px] h-[18px] shrink-0"
+      className="w-[10px] h-[17px] shrink-0 -ml-0.5"
       aria-hidden="true"
     >
       <path
         d="M10 2L2 10L10 18"
         stroke="currentColor"
-        strokeWidth="2.2"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function ShareIcon() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      className="w-[17px] h-[17px] shrink-0"
+      aria-hidden="true"
+    >
+      <path
+        d="M10 3v9.5M6.75 6.25L10 3l3.25 3.25M4.5 9.75v5.5a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5v-5.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -125,18 +158,18 @@ function LinkIcon() {
   )
 }
 
-function CheckIcon() {
+function CheckIcon({ className = 'w-3.5 h-3.5 shrink-0 text-[#EAB308]' }) {
   return (
     <svg
       viewBox="0 0 16 16"
       fill="none"
-      className="w-3.5 h-3.5 shrink-0 text-[#EAB308]"
+      className={className}
       aria-hidden="true"
     >
       <path
         d="M3.5 8.5L6.5 11.5L12.5 4.75"
         stroke="currentColor"
-        strokeWidth="1.7"
+        strokeWidth="1.75"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -186,22 +219,29 @@ function InlineParts({ parts, onSelectNote }) {
           href={resolvedHref}
           target={isExternal ? '_blank' : undefined}
           rel={isExternal ? 'noreferrer' : undefined}
-          className={`text-[#EAB308] hover:text-[#FACC15] hover:underline underline-offset-4 decoration-[#EAB308]/50 transition-colors ${emphasisClass}`}
+          className={`inline text-left text-[#EAB308] hover:text-[#FACC15] hover:underline underline-offset-4 decoration-[#EAB308]/50 transition-colors ${emphasisClass}`}
         >
           {part.text}
         </a>
       )
     }
     if (part.noteId) {
+      const internalHref =
+        part.noteId === DEFAULT_NOTE_ID ? '/' : `#${part.noteId}`
       return (
-        <button
+        <a
           key={idx}
-          type="button"
-          onClick={() => onSelectNote(part.noteId)}
-          className={`text-[#EAB308] hover:text-[#FACC15] hover:underline underline-offset-4 decoration-[#EAB308]/50 cursor-pointer transition-colors ${emphasisClass}`}
+          href={internalHref}
+          onClick={(e) => {
+            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+              e.preventDefault()
+              onSelectNote(part.noteId)
+            }
+          }}
+          className={`inline text-left text-[#EAB308] hover:text-[#FACC15] hover:underline underline-offset-4 decoration-[#EAB308]/50 cursor-pointer transition-colors ${emphasisClass}`}
         >
           {part.text}
-        </button>
+        </a>
       )
     }
     return (
@@ -218,8 +258,8 @@ function NoteContent({ note, onSelectNote, desktop = false }) {
       <div
         className={
           desktop
-            ? 'w-full text-center text-[12px] text-[#7D7D82] pt-4 pb-5 select-none'
-            : 'text-center text-[12px] text-[#7D7D82] pt-3 mb-5 select-none'
+            ? 'w-full text-center text-[12px] text-[#7D7D82] pt-[62px] pb-5 select-none'
+            : 'text-center text-[12px] text-[#7D7D82] pt-[calc(env(safe-area-inset-top)+4.5rem)] mb-5 select-none'
         }
       >
         {note.timestamp}
@@ -232,8 +272,11 @@ function NoteContent({ note, onSelectNote, desktop = false }) {
             : 'w-full max-w-[660px] mx-auto px-5 sm:px-9 pb-[max(6rem,calc(env(safe-area-inset-bottom)+4rem))]'
         }
       >
-        <h1 className="flex items-center gap-2.5 text-[28px] sm:text-[32px] font-bold tracking-[-0.025em] leading-[1.18] text-[#F5F5F7] mb-5">
-          <span aria-hidden="true" className="text-[26px] sm:text-[30px] leading-none">
+        <h1 className="flex items-start gap-2.5 text-[28px] sm:text-[32px] font-bold tracking-[-0.025em] leading-[1.18] text-[#F5F5F7] mb-5">
+          <span
+            aria-hidden="true"
+            className="text-[26px] sm:text-[30px] leading-none mt-[2px] shrink-0"
+          >
             {note.emoji}
           </span>
           <span>{note.title}</span>
@@ -250,7 +293,7 @@ function NoteContent({ note, onSelectNote, desktop = false }) {
             <img
               src={note.coverImage}
               alt={note.coverAlt || note.title}
-              className="w-full rounded-[14px] border border-white/[0.08] object-cover shadow-[0_12px_30px_rgba(0,0,0,0.35)]"
+              className="w-full rounded-[16px] border border-white/[0.08] object-cover shadow-[0_12px_30px_rgba(0,0,0,0.4)]"
             />
           </figure>
         )}
@@ -325,7 +368,7 @@ function NoteContent({ note, onSelectNote, desktop = false }) {
                     src={block.src}
                     alt={block.alt || ''}
                     loading="lazy"
-                    className="w-full rounded-[14px] border border-white/[0.08] bg-[#2C2C2E]/40"
+                    className="w-full rounded-[16px] border border-white/[0.08] bg-[#1C1C1E]"
                   />
                   {block.caption && (
                     <figcaption className="mt-2 text-center text-[12.5px] text-[#8E8E93]">
@@ -393,6 +436,7 @@ export default function App() {
   const initialState = useMemo(() => parseHashState(), [])
   const [activeNoteId, setActiveNoteId] = useState(initialState.noteId)
   const [mobileView, setMobileView] = useState(initialState.mobileView)
+  const [mobileNavDir, setMobileNavDir] = useState(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [copiedNoteId, setCopiedNoteId] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(true)
@@ -405,6 +449,7 @@ export default function App() {
     }
     return SIDEBAR_DEFAULT_WIDTH
   })
+  const sidebarWidthRef = useRef(sidebarWidth)
   const [openFolders, setOpenFolders] = useState(() =>
     Object.fromEntries(FOLDERS.map((f) => [f.id, f.defaultOpen])),
   )
@@ -421,12 +466,16 @@ export default function App() {
         SIDEBAR_MAX_WIDTH,
         Math.max(SIDEBAR_MIN_WIDTH, event.clientX),
       )
+      sidebarWidthRef.current = clamped
       setSidebarWidth(clamped)
     }
     const onMouseUp = () => {
       setIsResizing(false)
       try {
-        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(sidebarWidth))
+        window.localStorage.setItem(
+          SIDEBAR_STORAGE_KEY,
+          String(sidebarWidthRef.current),
+        )
       } catch {
         // Ignore storage write errors
       }
@@ -441,7 +490,7 @@ export default function App() {
       window.removeEventListener('mousemove', onMouseMove)
       window.removeEventListener('mouseup', onMouseUp)
     }
-  }, [isResizing, sidebarWidth])
+  }, [isResizing])
 
   const desktopReaderRef = useRef(null)
   const mobileReaderRef = useRef(null)
@@ -454,6 +503,16 @@ export default function App() {
     }
   }, [])
 
+  const activeNote = NOTES[activeNoteId] || NOTES[DEFAULT_NOTE_ID]
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    document.title =
+      activeNote.id === DEFAULT_NOTE_ID
+        ? 'priyam.fyi'
+        : `${activeNote.title} · priyam.fyi`
+  }, [activeNote.id, activeNote.title])
+
   const resetScrollTop = useCallback(() => {
     if (desktopReaderRef.current) desktopReaderRef.current.scrollTop = 0
     if (mobileReaderRef.current) mobileReaderRef.current.scrollTop = 0
@@ -465,6 +524,7 @@ export default function App() {
   const selectNote = useCallback(
     (noteId, { pushHistory = true } = {}) => {
       if (!NOTES[noteId]) return
+      setMobileNavDir('forward')
       setActiveNoteId(noteId)
       setMobileView('note')
       if (typeof window !== 'undefined') {
@@ -484,6 +544,7 @@ export default function App() {
   )
 
   const openMobileList = useCallback(() => {
+    setMobileNavDir('back')
     setMobileView('list')
     if (typeof window !== 'undefined' && window.location.hash !== '#notes') {
       window.history.pushState(
@@ -497,12 +558,14 @@ export default function App() {
   useEffect(() => {
     const syncFromHistory = (event) => {
       if (event?.state?.mobileView) {
+        setMobileNavDir(event.state.mobileView === 'list' ? 'back' : 'forward')
         setMobileView(event.state.mobileView)
         if (event.state.noteId && NOTES[event.state.noteId]) {
           setActiveNoteId(event.state.noteId)
         }
       } else {
         const parsed = parseHashState()
+        setMobileNavDir(parsed.mobileView === 'list' ? 'back' : 'forward')
         setMobileView(parsed.mobileView)
         if (parsed.mobileView === 'note') {
           setActiveNoteId(parsed.noteId)
@@ -559,7 +622,8 @@ export default function App() {
 
       if (e.key === '/' && !isTyping) {
         e.preventDefault()
-        desktopSearchRef.current?.focus()
+        setSidebarOpen(true)
+        setTimeout(() => desktopSearchRef.current?.focus(), 0)
         return
       }
 
@@ -593,7 +657,6 @@ export default function App() {
     setOpenFolders((prev) => ({ ...prev, [folderId]: !prev[folderId] }))
   }
 
-  const activeNote = NOTES[activeNoteId] || NOTES[DEFAULT_NOTE_ID]
   const activeFolder = FOLDERS.find((f) => f.id === activeNote.folderId)
   const totalNotesCount = ALL_NOTE_IDS.length
   const isCopied = copiedNoteId === activeNote.id
@@ -617,7 +680,7 @@ export default function App() {
     }
   }, [activeNote.id])
 
-  const renderSearchInput = (inputRef = null, showShortcut = false) => (
+  const renderDesktopSearchInput = (inputRef = null, showShortcut = false) => (
     <div className="relative flex items-center gap-2 px-2.5 py-1.5 rounded-[9px] bg-[#2C2C2E] border border-white/[0.06] focus-within:border-[#EAB308]/50 transition-colors">
       <SearchIcon />
       <input
@@ -649,124 +712,151 @@ export default function App() {
   )
 
   return (
-    <div className="h-[100dvh] w-full bg-[#1C1C1E] text-[#F5F5F7] flex flex-col md:flex-row overflow-hidden">
-      {/* DESKTOP & TABLET SIDEBAR (Apple Notes 2-pane layout) */}
+    <div className="h-[100dvh] w-full bg-black md:bg-[#1C1C1E] text-[#F5F5F7] flex flex-col md:flex-row overflow-hidden">
+      {/* Subtle SVG edge refraction filter for Chromium Liquid Glass progressive enhancement */}
+      <svg
+        aria-hidden="true"
+        width="0"
+        height="0"
+        className="absolute pointer-events-none"
+      >
+        <defs>
+          <filter id="liquid-glass-refract" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.012 0.018"
+              numOctaves="2"
+              seed="7"
+              result="noise"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="noise"
+              scale="3.2"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+        </defs>
+      </svg>
+
+      {/* DESKTOP & TABLET SIDEBAR (macOS Apple Notes 2-pane layout) */}
       {sidebarOpen && (
         <>
           <aside
             style={{ width: `${sidebarWidth}px` }}
             className="hidden md:flex shrink-0 flex-col bg-[#202022] border-r border-white/[0.08] h-full"
           >
-        <div className="px-4 pt-4 pb-3 border-b border-white/[0.06] space-y-3">
-          <div className="flex items-baseline justify-between">
-            <span className="text-[19px] font-bold tracking-[-0.02em] text-[#F5F5F7]">
-              Notes
-            </span>
-            <span className="text-[12px] text-[#8E8E93]">
-              {totalNotesCount} Notes
-            </span>
-          </div>
-          {renderSearchInput(desktopSearchRef, true)}
-        </div>
+            <div className="px-4 pt-4 pb-3 border-b border-white/[0.06] space-y-3">
+              <div className="flex items-baseline justify-between">
+                <span className="text-[19px] font-bold tracking-[-0.02em] text-[#F5F5F7]">
+                  Notes
+                </span>
+                <span className="text-[12px] text-[#8E8E93]">
+                  {totalNotesCount} Notes
+                </span>
+              </div>
+              {renderDesktopSearchInput(desktopSearchRef, true)}
+            </div>
 
-        <nav
-          aria-label="Notes folders"
-          className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4"
-        >
-          {filteredFolders.length === 0 ? (
-            <p className="text-[13px] text-[#8E8E93] px-2 py-4 text-center">
-              No matching notes.
-            </p>
-          ) : (
-            filteredFolders.map((folder) => {
-              const isOpen = searchQuery.trim() ? true : openFolders[folder.id]
-              return (
-                <div key={folder.id} className="space-y-1">
-                  <button
-                    type="button"
-                    onClick={() => toggleFolder(folder.id)}
-                    className="w-full flex items-center gap-1.5 px-2 py-1 text-left rounded-md hover:bg-white/[0.04] transition-colors cursor-pointer"
-                  >
-                    <ChevronIcon open={isOpen} />
-                    <FolderIcon open={isOpen} />
-                    <span className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#98989D] flex-1">
-                      {folder.label}
-                    </span>
-                    <span className="text-[11px] text-[#6E6E73]">
-                      {folder.notes.length}
-                    </span>
-                  </button>
+            <nav
+              aria-label="Notes folders"
+              className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4"
+            >
+              {filteredFolders.length === 0 ? (
+                <p className="text-[13px] text-[#8E8E93] px-2 py-4 text-center">
+                  No matching notes.
+                </p>
+              ) : (
+                filteredFolders.map((folder) => {
+                  const isOpen = searchQuery.trim() ? true : openFolders[folder.id]
+                  return (
+                    <div key={folder.id} className="space-y-1">
+                      <button
+                        type="button"
+                        onClick={() => toggleFolder(folder.id)}
+                        className="w-full flex items-center gap-1.5 px-2 py-1 text-left rounded-md hover:bg-white/[0.04] transition-colors cursor-pointer"
+                      >
+                        <ChevronIcon open={isOpen} />
+                        <FolderIcon open={isOpen} />
+                        <span className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#98989D] flex-1">
+                          {folder.label}
+                        </span>
+                        <span className="text-[11px] text-[#6E6E73]">
+                          {folder.notes.length}
+                        </span>
+                      </button>
 
-                  {isOpen && (
-                    <div className="pl-1.5">
-                      {folder.notes.map((note, idx) => {
-                        const isSelected = note.id === activeNote.id
-                        const nextNote = folder.notes[idx + 1]
-                        const showDivider =
-                          nextNote && !isSelected && nextNote.id !== activeNote.id
-                        return (
-                          <div key={note.id}>
-                            <button
-                              type="button"
-                              onClick={() => selectNote(note.id)}
-                              className={`w-full text-left px-3 py-2 rounded-[9px] transition-colors cursor-pointer ${
-                                isSelected
-                                  ? 'bg-[#A67F26]'
-                                  : 'hover:bg-white/[0.05]'
-                              }`}
-                            >
-                              <div
-                                className={`flex items-center gap-1.5 text-[13.5px] font-semibold truncate ${
-                                  isSelected ? 'text-white' : 'text-[#F5F5F7]'
-                                }`}
-                              >
-                                <span aria-hidden="true" className="text-[13px]">
-                                  {note.emoji}
-                                </span>
-                                <span className="truncate">{note.title}</span>
-                              </div>
-                              <div className="flex items-center gap-2 mt-0.5 text-[12px] truncate">
-                                <span
-                                  className={`shrink-0 ${
+                      {isOpen && (
+                        <div className="pl-1.5">
+                          {folder.notes.map((note, idx) => {
+                            const isSelected = note.id === activeNote.id
+                            const nextNote = folder.notes[idx + 1]
+                            const showDivider =
+                              nextNote && !isSelected && nextNote.id !== activeNote.id
+                            return (
+                              <div key={note.id}>
+                                <button
+                                  type="button"
+                                  onClick={() => selectNote(note.id)}
+                                  className={`w-full text-left px-3 py-2 rounded-[9px] transition-colors cursor-pointer ${
                                     isSelected
-                                      ? 'text-[#FFF6DF]/90'
-                                      : 'text-[#98989D]'
+                                      ? 'bg-[#A67F26]'
+                                      : 'hover:bg-white/[0.05]'
                                   }`}
                                 >
-                                  {note.dateShort}
-                                </span>
-                                <span
-                                  className={`truncate ${
-                                    isSelected
-                                      ? 'text-[#FFF6DF]/75'
-                                      : 'text-[#7D7D82]'
-                                  }`}
-                                >
-                                  {note.preview}
-                                </span>
+                                  <div
+                                    className={`flex items-center gap-1.5 text-[13.5px] font-semibold truncate ${
+                                      isSelected ? 'text-white' : 'text-[#F5F5F7]'
+                                    }`}
+                                  >
+                                    <span aria-hidden="true" className="text-[13px]">
+                                      {note.emoji}
+                                    </span>
+                                    <span className="truncate">{note.title}</span>
+                                  </div>
+                                  <div className="flex items-center gap-2 mt-0.5 text-[12px] truncate">
+                                    <span
+                                      className={`shrink-0 ${
+                                        isSelected
+                                          ? 'text-[#FFF6DF]/90'
+                                          : 'text-[#98989D]'
+                                      }`}
+                                    >
+                                      {note.dateShort}
+                                    </span>
+                                    <span
+                                      className={`truncate ${
+                                        isSelected
+                                          ? 'text-[#FFF6DF]/75'
+                                          : 'text-[#7D7D82]'
+                                      }`}
+                                    >
+                                      {note.preview}
+                                    </span>
+                                  </div>
+                                </button>
+                                {showDivider && (
+                                  <div
+                                    aria-hidden="true"
+                                    className="mx-3 h-px bg-white/[0.07]"
+                                  />
+                                )}
                               </div>
-                            </button>
-                            {showDivider && (
-                              <div
-                                aria-hidden="true"
-                                className="mx-3 h-px bg-white/[0.07]"
-                              />
-                            )}
-                          </div>
-                        )
-                      })}
+                            )
+                          })}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              )
-            })
-          )}
-        </nav>
+                  )
+                })
+              )}
+            </nav>
 
-        <div className="px-4 py-2.5 border-t border-white/[0.06] flex items-center justify-between text-[11.5px] text-[#7D7D82] select-none">
-          <span>priyam.fyi</span>
-          <span className="text-[#6E6E73]">↑↓ navigate</span>
-        </div>
+            <div className="px-4 py-2.5 border-t border-white/[0.06] flex items-center justify-between text-[11.5px] text-[#7D7D82] select-none">
+              <span>priyam.fyi</span>
+              <span className="text-[#6E6E73]">↑↓ navigate</span>
+            </div>
           </aside>
           <div
             role="separator"
@@ -775,6 +865,7 @@ export default function App() {
             title="Drag to resize (double-click to reset)"
             onMouseDown={startSidebarResize}
             onDoubleClick={() => {
+              sidebarWidthRef.current = SIDEBAR_DEFAULT_WIDTH
               setSidebarWidth(SIDEBAR_DEFAULT_WIDTH)
               try {
                 window.localStorage.setItem(
@@ -794,37 +885,41 @@ export default function App() {
         </>
       )}
 
-      {/* DESKTOP & TABLET READING PANE */}
-      <div className="hidden md:flex flex-1 flex-col h-full bg-[#1C1C1E] min-w-0">
-        <header className="h-[44px] shrink-0 px-4 border-b border-white/[0.06] bg-[#1C1C1E]/90 backdrop-blur-md flex items-center justify-between select-none">
-          <div className="flex items-center gap-2 text-[12.5px] text-[#8E8E93] truncate">
+      {/* DESKTOP & TABLET READING PANE (Floating Liquid Glass top chrome) */}
+      <div className="hidden md:flex relative flex-1 flex-col h-full bg-[#1C1C1E] min-w-0">
+        <header className="pointer-events-none absolute top-0 inset-x-0 z-20 edge-fade-top-desktop px-4 pt-3 pb-5 flex items-center justify-between gap-3 select-none">
+          <div
+            onPointerMove={handleGlassPointerMove}
+            className="pointer-events-auto liquid-glass liquid-glass-refract rounded-full px-2 py-1 flex items-center gap-1.5 text-[12.5px] text-[#AEAEB2] max-w-[68%]"
+          >
             <button
               type="button"
               onClick={() => setSidebarOpen((prev) => !prev)}
-              className="inline-flex items-center justify-center p-1.5 rounded-[7px] text-[#8E8E93] hover:text-[#F5F5F7] hover:bg-white/[0.06] transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center p-1.5 rounded-full text-[#AEAEB2] hover:text-[#F5F5F7] hover:bg-white/[0.08] transition-colors cursor-pointer"
               aria-label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
-              title={sidebarOpen ? 'Hide sidebar (Cmd+\)' : 'Show sidebar (Cmd+\)'}
+              title={sidebarOpen ? 'Hide sidebar (Cmd+\\)' : 'Show sidebar (Cmd+\\)'}
             >
               <SidebarIcon />
             </button>
-            <div className="flex items-center gap-1.5 truncate">
-              <span>{activeFolder?.label ?? 'Notes'}</span>
-              <span className="text-[#5A5A5E]">/</span>
-              <span className="text-[#D1D1D6] truncate">{activeNote.title}</span>
+            <div className="flex items-center gap-1.5 pr-2.5 truncate">
+              <span className="text-[#98989D] shrink-0">
+                {activeFolder?.label ?? 'Notes'}
+              </span>
+              <span className="text-[#636366] shrink-0">/</span>
+              <span className="text-[#F5F5F7] truncate">{activeNote.title}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={copyActiveNoteLink}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[7px] text-[12px] text-[#98989D] hover:text-[#F5F5F7] hover:bg-white/[0.06] transition-colors cursor-pointer"
-              aria-label="Copy link to this note"
-            >
-              {isCopied ? <CheckIcon /> : <LinkIcon />}
-              <span>{isCopied ? 'Copied' : 'Copy link'}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={copyActiveNoteLink}
+            onPointerMove={handleGlassPointerMove}
+            className="pointer-events-auto liquid-glass liquid-glass-refract liquid-glass-interactive rounded-full px-3.5 py-1.5 inline-flex items-center gap-1.5 text-[12px] text-[#E5E5EA] hover:text-white cursor-pointer shrink-0"
+            aria-label="Copy link to this note"
+          >
+            {isCopied ? <CheckIcon /> : <LinkIcon />}
+            <span>{isCopied ? 'Copied' : 'Copy link'}</span>
+          </button>
         </header>
 
         <main
@@ -835,88 +930,146 @@ export default function App() {
         </main>
       </div>
 
-      {/* MOBILE VIEW (Authentic iOS Apple Notes flow) */}
-      <div className="flex md:hidden flex-col h-full w-full bg-[#1C1C1E]">
+      {/* MOBILE VIEW (iOS 26 Apple Notes: OLED black + Liquid Glass floating chrome) */}
+      <div className="flex md:hidden relative flex-col h-full w-full bg-black overflow-hidden">
         {mobileView === 'note' ? (
-          <>
-            <header className="sticky top-0 z-20 flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 bg-[#1C1C1E]/95 backdrop-blur-md">
+          <div
+            key={`note-${activeNote.id}`}
+            className={`relative flex flex-col h-full w-full bg-black ${
+              mobileNavDir === 'forward' ? 'ios-slide-in-right' : ''
+            }`}
+          >
+            <header className="pointer-events-none absolute top-0 inset-x-0 z-20 edge-fade-top-mobile flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-6">
               <button
                 type="button"
                 onClick={openMobileList}
-                className="inline-flex items-center gap-1 text-[17px] font-normal text-[#EAB308] active:opacity-70 cursor-pointer"
+                aria-label="Back to notes"
+                className="pointer-events-auto liquid-glass liquid-glass-interactive w-[42px] h-[42px] rounded-full inline-flex items-center justify-center text-[#F5F5F7] cursor-pointer"
               >
                 <BackChevron />
-                <span>Notes</span>
               </button>
-              <span className="text-[12px] text-[#7D7D82]">priyam.fyi</span>
+
+              <button
+                type="button"
+                onClick={copyActiveNoteLink}
+                aria-label="Copy link to this note"
+                className={`pointer-events-auto liquid-glass liquid-glass-interactive h-[42px] rounded-full inline-flex items-center justify-center gap-1.5 text-[#F5F5F7] cursor-pointer transition-all ${
+                  isCopied ? 'px-3.5' : 'w-[42px]'
+                }`}
+              >
+                {isCopied ? (
+                  <>
+                    <CheckIcon className="w-4 h-4 shrink-0 text-[#EAB308]" />
+                    <span className="text-[13px] font-medium text-[#F5F5F7]">
+                      Copied
+                    </span>
+                  </>
+                ) : (
+                  <ShareIcon />
+                )}
+              </button>
             </header>
-            <main ref={mobileReaderRef} className="flex-1 overflow-y-auto">
+
+            <main ref={mobileReaderRef} className="flex-1 overflow-y-auto bg-black">
               <NoteContent note={activeNote} onSelectNote={selectNote} />
             </main>
-          </>
+          </div>
         ) : (
-          <>
-            <header className="sticky top-0 z-20 px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-3 bg-[#1C1C1E]/95 backdrop-blur-md space-y-3">
+          <div
+            key="mobile-list"
+            className={`relative flex flex-col h-full w-full bg-black ${
+              mobileNavDir === 'back' ? 'ios-slide-in-left' : ''
+            }`}
+          >
+            <header className="shrink-0 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-2 bg-black">
               <div className="flex items-baseline justify-between">
-                <h1 className="text-[30px] font-bold tracking-[-0.025em] text-[#F5F5F7]">
+                <h1 className="text-[32px] font-bold tracking-[-0.025em] text-[#F5F5F7]">
                   Notes
                 </h1>
                 <span className="text-[13px] text-[#8E8E93]">
                   {totalNotesCount} Notes
                 </span>
               </div>
-              {renderSearchInput()}
             </header>
 
-            <main className="flex-1 overflow-y-auto px-4 pt-2 pb-[max(3rem,calc(env(safe-area-inset-bottom)+1.5rem))] space-y-6">
+            <main className="flex-1 overflow-y-auto px-4 pt-3 pb-[max(6.75rem,calc(env(safe-area-inset-bottom)+5.5rem))] space-y-6 bg-black">
               {filteredFolders.length === 0 ? (
-                <p className="text-[14px] text-[#8E8E93] text-center py-10">
+                <p className="text-[14px] text-[#8E8E93] text-center py-12">
                   No matching notes.
                 </p>
               ) : (
                 filteredFolders.map((folder) => (
-                  <section key={folder.id} className="space-y-2">
-                    <div className="flex items-center gap-1.5 px-1">
-                      <FolderIcon open />
-                      <h2 className="text-[13px] font-semibold uppercase tracking-[0.04em] text-[#98989D]">
-                        {folder.label}
-                      </h2>
-                    </div>
+                  <section key={folder.id} className="space-y-2.5">
+                    <h2 className="px-1.5 text-[19px] font-bold tracking-[-0.015em] text-[#F5F5F7]">
+                      {folder.label}
+                    </h2>
 
-                    <div className="rounded-[12px] bg-[#2C2C2E] overflow-hidden divide-y divide-white/[0.08]">
-                      {folder.notes.map((note) => {
+                    <div className="rounded-[22px] bg-[#1C1C1E] overflow-hidden">
+                      {folder.notes.map((note, idx) => {
                         const isSelected = note.id === activeNote.id
+                        const hasDivider = idx < folder.notes.length - 1
                         return (
-                          <button
-                            key={note.id}
-                            type="button"
-                            onClick={() => selectNote(note.id)}
-                            className={`w-full text-left px-4 py-3 active:bg-white/[0.08] transition-colors cursor-pointer ${
-                              isSelected ? 'bg-[#EAB308]/12' : ''
-                            }`}
-                          >
-                            <div className="flex items-center gap-2 text-[16px] font-semibold text-[#F5F5F7]">
-                              <span aria-hidden="true" className="text-[15px]">
-                                {note.emoji}
-                              </span>
-                              <span className="truncate">{note.title}</span>
-                            </div>
-                            <div className="flex items-center gap-2 mt-0.5 text-[13.5px] text-[#98989D] truncate">
-                              <span className="shrink-0">{note.dateShort}</span>
-                              <span className="truncate text-[#8E8E93]">
-                                {note.preview}
-                              </span>
-                            </div>
-                          </button>
+                          <div key={note.id}>
+                            <button
+                              type="button"
+                              onClick={() => selectNote(note.id)}
+                              className={`w-full text-left px-4 py-3.5 active:bg-white/[0.08] transition-colors cursor-pointer ${
+                                isSelected ? 'bg-[#EAB308]/12' : ''
+                              }`}
+                            >
+                              <div className="flex items-center gap-2 text-[16px] font-semibold text-[#F5F5F7]">
+                                <span aria-hidden="true" className="text-[15px] shrink-0">
+                                  {note.emoji}
+                                </span>
+                                <span className="truncate">{note.title}</span>
+                              </div>
+                              <div className="flex items-center gap-2 mt-0.5 text-[14px] text-[#98989D] truncate">
+                                <span className="shrink-0">{note.dateShort}</span>
+                                <span className="truncate text-[#8E8E93]">
+                                  {note.preview}
+                                </span>
+                              </div>
+                            </button>
+                            {hasDivider && (
+                              <div
+                                aria-hidden="true"
+                                className="ml-4 h-px bg-white/[0.08]"
+                              />
+                            )}
+                          </div>
                         )
                       })}
                     </div>
                   </section>
                 ))
               )}
-
             </main>
-          </>
+
+            {/* Bottom-pinned floating Liquid Glass Search pill (iOS 26 Notes) */}
+            <div className="pointer-events-none absolute bottom-0 inset-x-0 z-20 edge-fade-bottom-mobile pt-7 pb-[max(0.95rem,calc(env(safe-area-inset-bottom)+0.4rem))] px-4">
+              <div className="pointer-events-auto liquid-glass rounded-full h-[46px] px-4 flex items-center gap-2.5 focus-within:border-[#EAB308]/55 transition-colors">
+                <SearchIcon className="w-4 h-4 text-[#AEAEB2] shrink-0" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search"
+                  aria-label="Search notes"
+                  className="w-full bg-transparent text-[16px] text-[#F5F5F7] placeholder-[#8E8E93] focus:outline-none"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="text-[13px] text-[#AEAEB2] active:text-white px-1 cursor-pointer"
+                    aria-label="Clear search"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>

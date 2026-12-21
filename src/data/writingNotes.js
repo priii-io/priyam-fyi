@@ -209,20 +209,25 @@ export const WRITING_NOTES = {
         text: "say you're briefing creators for an ai voice-dictation app (👀) for laptops. you can work with four totally different opening lines:",
       },
       {
-        type: 'p',
-        text: '- problem unaware: "you spend 3 hours a day typing stuff you could\'ve said out loud in 20 minutes"',
-      },
-      {
-        type: 'p',
-        text: '- problem aware: "if your brain moves faster than your fingers, stop typing your slack replies manually"',
-      },
-      {
-        type: 'p',
-        text: '- solution aware: "apple dictation butchers half your sentences. watch what happens when i say the same thing here"',
-      },
-      {
-        type: 'p',
-        text: '- product aware: "for everyone asking if it works offline, we just dropped local mode + a 14-day free trial this week"',
+        type: 'ul',
+        items: [
+          [
+            { text: 'problem unaware: ', bold: true },
+            { text: '"you spend 3 hours a day typing stuff you could\'ve said out loud in 20 minutes"' },
+          ],
+          [
+            { text: 'problem aware: ', bold: true },
+            { text: '"if your brain moves faster than your fingers, stop typing your slack replies manually"' },
+          ],
+          [
+            { text: 'solution aware: ', bold: true },
+            { text: '"apple dictation butchers half your sentences. watch what happens when i say the same thing here"' },
+          ],
+          [
+            { text: 'product aware: ', bold: true },
+            { text: '"for everyone asking if it works offline, we just dropped local mode + a 14-day free trial this week"' },
+          ],
+        ],
       },
       {
         type: 'p',
@@ -244,9 +249,9 @@ export const WRITING_NOTES = {
       {
         type: 'p',
         parts: [
-          { text: 'if a stage 2 reel pops off and sends 30,000 people to your page, your 3 pinned videos and bio look like a ' },
+          { text: 'if a stage 2 reel pops off and sends 30,000 people to your page, and your 3 pinned videos and bio look like a ' },
           { text: 'dead corporate brochure', italic: true },
-          { text: ' instead of a solid stage 3 and 4 proof.' },
+          { text: ' instead of solid stage 3 and 4 proof.' },
         ],
       },
       {
@@ -254,7 +259,7 @@ export const WRITING_NOTES = {
         parts: [
           { text: 'and this is ' },
           { text: 'exactly', italic: true },
-          { text: ' how it looks like:' },
+          { text: ' what it looks like:' },
         ],
       },
       {
@@ -422,10 +427,12 @@ export const WRITING_NOTES = {
         type: 'p',
         parts: [
           { text: 'dec 2026 update:', bold: true },
-          { text: " that engine kept compounding through the rest of the year. over the last three months we've been sustaining " },
-          { text: '160M+ monthly recurring views (503M total, +202.7% vs previous period)', bold: true },
+          { text: " that engine kept compounding through the rest of the year. across a 3-month stretch we averaged " },
+          { text: '160M+ monthly views (503M total, +202.7% vs previous period)', bold: true },
           { text: ' and ' },
           { text: '257.3K comments (+312.9%)', bold: true },
+          { text: ', and have since crossed ' },
+          { text: '1B+ organic views this year (200M-250M+/mo)', bold: true },
           { text: ', all optimised for conversion rather than vanity reach.' },
         ],
       },
