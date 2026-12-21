@@ -439,9 +439,8 @@ export default function App() {
   const [mobileNavDir, setMobileNavDir] = useState(null)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [mobileSearchAnim, setMobileSearchAnim] = useState(null)
+  const [suppressSearchSpring, setSuppressSearchSpring] = useState(false)
   const [shareMorphAnim, setShareMorphAnim] = useState(null)
-  const [noteChromeCompact, setNoteChromeCompact] = useState(false)
-  const [homeSearchCompact, setHomeSearchCompact] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [copiedNoteId, setCopiedNoteId] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(true)
@@ -501,15 +500,15 @@ export default function App() {
   const mobileReaderRef = useRef(null)
   const mobileHomeRef = useRef(null)
   const homeScrollTopRef = useRef(0)
-  const noteLastScrollTopRef = useRef(0)
-  const homeLastScrollTopRef = useRef(0)
   const desktopSearchRef = useRef(null)
   const mobileSearchRef = useRef(null)
   const copyTimerRef = useRef(null)
+  const pendingNavRafRef = useRef(null)
 
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+      if (pendingNavRafRef.current) cancelAnimationFrame(pendingNavRafRef.current)
     }
   }, [])
 
@@ -534,67 +533,23 @@ export default function App() {
   const resetReaderScrollTop = useCallback(() => {
     if (desktopReaderRef.current) desktopReaderRef.current.scrollTop = 0
     if (mobileReaderRef.current) mobileReaderRef.current.scrollTop = 0
-    noteLastScrollTopRef.current = 0
-    setNoteChromeCompact(false)
   }, [])
 
-  const handleMobileNoteScroll = useCallback((event) => {
+  const handleMobileHomeScroll = useCallback((event) => {
     const el = event.currentTarget
-    const top = el.scrollTop
     const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight)
-    const clampedTop = Math.min(maxScroll, Math.max(0, top))
-    const delta = clampedTop - noteLastScrollTopRef.current
-    noteLastScrollTopRef.current = clampedTop
-
-    if (top < 0 || top > maxScroll) return
-
-    if (clampedTop <= 56) {
-      setNoteChromeCompact(false)
-    } else if (delta > 6) {
-      setNoteChromeCompact(true)
-    } else if (delta < -10 && clampedTop < maxScroll - 24) {
-      setNoteChromeCompact(false)
-    }
+    homeScrollTopRef.current = Math.min(maxScroll, Math.max(0, el.scrollTop))
   }, [])
 
-  const handleMobileHomeScroll = useCallback(
-    (event) => {
-      const el = event.currentTarget
-      const top = el.scrollTop
-      const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight)
-      const clampedTop = Math.min(maxScroll, Math.max(0, top))
-      homeScrollTopRef.current = clampedTop
-      const delta = clampedTop - homeLastScrollTopRef.current
-      homeLastScrollTopRef.current = clampedTop
-
-      if (mobileSearchOpen) return
-      if (top < 0 || top > maxScroll) return
-
-      if (clampedTop <= 48) {
-        setHomeSearchCompact(false)
-      } else if (delta > 8) {
-        setHomeSearchCompact(true)
-      } else if (delta < -10 && clampedTop < maxScroll - 24) {
-        setHomeSearchCompact(false)
-      }
-    },
-    [mobileSearchOpen],
-  )
-
-  const selectNote = useCallback(
+  const commitNoteNavigation = useCallback(
     (noteId, { pushHistory = true, animateMobile = true } = {}) => {
-      if (!NOTES[noteId]) return
       const isHome = noteId === DEFAULT_NOTE_ID
-      if (!isHome && mobileHomeRef.current) {
-        homeScrollTopRef.current = mobileHomeRef.current.scrollTop
-      }
-      mobileSearchRef.current?.blur()
       if (animateMobile) setMobileNavDir(isHome ? 'back' : 'forward')
       setActiveNoteId(noteId)
       setMobileView(isHome ? 'home' : 'note')
       setMobileSearchOpen(false)
       setMobileSearchAnim(null)
-      setHomeSearchCompact(false)
+      setSuppressSearchSpring(false)
       setShareMorphAnim(null)
       if (typeof window !== 'undefined') {
         const nextUrl = isHome ? window.location.pathname : `#${noteId}`
@@ -623,12 +578,43 @@ export default function App() {
     [resetReaderScrollTop],
   )
 
+  const selectNote = useCallback(
+    (noteId, { pushHistory = true, animateMobile = true } = {}) => {
+      if (!NOTES[noteId]) return
+      const isHome = noteId === DEFAULT_NOTE_ID
+      if (!isHome && mobileHomeRef.current) {
+        homeScrollTopRef.current = mobileHomeRef.current.scrollTop
+      }
+      if (pendingNavRafRef.current) {
+        cancelAnimationFrame(pendingNavRafRef.current)
+        pendingNavRafRef.current = null
+      }
+      // If the mobile search pill is open, paint the collapsed 48px circle BEFORE pushState
+      // so iOS Safari's swipe-back snapshot never caches the wide-open search bar.
+      if (!isHome && mobileSearchOpen && typeof window !== 'undefined') {
+        mobileSearchRef.current?.blur()
+        setSuppressSearchSpring(true)
+        setMobileSearchAnim(null)
+        setMobileSearchOpen(false)
+        pendingNavRafRef.current = window.requestAnimationFrame(() => {
+          pendingNavRafRef.current = window.requestAnimationFrame(() => {
+            pendingNavRafRef.current = null
+            commitNoteNavigation(noteId, { pushHistory, animateMobile })
+          })
+        })
+        return
+      }
+      commitNoteNavigation(noteId, { pushHistory, animateMobile })
+    },
+    [commitNoteNavigation, mobileSearchOpen],
+  )
+
   const openMobileHome = useCallback(() => {
     setMobileNavDir('back')
     setMobileView('home')
     setActiveNoteId(DEFAULT_NOTE_ID)
     setMobileSearchAnim(null)
-    setHomeSearchCompact(false)
+    setSuppressSearchSpring(false)
     if (typeof window !== 'undefined' && window.location.hash) {
       window.history.pushState(
         { noteId: DEFAULT_NOTE_ID, mobileView: 'home' },
@@ -639,7 +625,7 @@ export default function App() {
   }, [])
 
   const openMobileSearch = useCallback(() => {
-    setHomeSearchCompact(false)
+    setSuppressSearchSpring(false)
     setMobileSearchAnim('open')
     setMobileSearchOpen(true)
     setTimeout(() => mobileSearchRef.current?.focus(), 70)
@@ -810,7 +796,6 @@ export default function App() {
     }
     if (copied) {
       setShareMorphAnim('open')
-      setNoteChromeCompact(false)
       setCopiedNoteId(activeNote.id)
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
       copyTimerRef.current = setTimeout(() => {
@@ -1173,64 +1158,56 @@ export default function App() {
           />
 
           {/* Bottom-right Elastic Jelly Liquid Glass Search (Circle -> Full-Width Pill) */}
-          <div className="pointer-events-none absolute bottom-0 inset-x-0 z-20 px-4 pb-[max(0.85rem,calc(env(safe-area-inset-bottom)+0.35rem))]">
+          <div className="pointer-events-none absolute bottom-0 inset-x-0 z-20 px-4 pb-[max(0.85rem,calc(env(safe-area-inset-bottom)+0.35rem))] flex justify-end">
             <div
-              className={`w-full flex justify-end origin-bottom-right liquid-chrome-breath ${
-                !mobileSearchOpen && homeSearchCompact
-                  ? 'scale-[0.88] translate-y-[2px] opacity-80'
-                  : 'scale-100 translate-y-0 opacity-100'
+              onAnimationEnd={(e) => {
+                if (e.target === e.currentTarget) setMobileSearchAnim(null)
+              }}
+              className={`pointer-events-auto liquid-glass h-[48px] rounded-full flex items-center ${
+                mobileView === 'home' && !suppressSearchSpring ? 'liquid-glass-spring' : ''
+              } ${
+                mobileSearchOpen
+                  ? 'w-full px-4 gap-2.5 border-white/[0.22]'
+                  : 'w-[48px] justify-center liquid-glass-interactive'
+              } ${
+                mobileSearchAnim === 'open'
+                  ? 'liquid-jelly-open'
+                  : mobileSearchAnim === 'close'
+                    ? 'liquid-jelly-close'
+                    : ''
               }`}
             >
-              <div
-                onAnimationEnd={(e) => {
-                  if (e.target === e.currentTarget) setMobileSearchAnim(null)
-                }}
-                className={`pointer-events-auto liquid-glass h-[48px] rounded-full flex items-center ${
-                  mobileView === 'home' ? 'liquid-glass-spring' : ''
-                } ${
-                  mobileSearchOpen
-                    ? 'w-full px-4 gap-2.5 border-white/[0.22]'
-                    : 'w-[48px] justify-center liquid-glass-interactive'
-                } ${
-                  mobileSearchAnim === 'open'
-                    ? 'liquid-jelly-open'
-                    : mobileSearchAnim === 'close'
-                      ? 'liquid-jelly-close'
-                      : ''
-                }`}
-              >
-                {mobileSearchOpen ? (
-                  <>
-                    <SearchIcon className="w-4 h-4 text-[#D1D1D6] shrink-0" />
-                    <input
-                      ref={mobileSearchRef}
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search notes..."
-                      aria-label="Search notes"
-                      className="w-full bg-transparent text-[16px] text-[#F5F5F7] placeholder-[#8E8E93] focus:outline-none transition-opacity duration-200"
-                    />
-                    <button
-                      type="button"
-                      onClick={closeOrClearMobileSearch}
-                      aria-label={searchQuery ? 'Clear search' : 'Close search'}
-                      className="w-7 h-7 rounded-full inline-flex items-center justify-center text-[13px] text-[#AEAEB2] active:text-white active:bg-white/[0.1] shrink-0 cursor-pointer"
-                    >
-                      ✕
-                    </button>
-                  </>
-                ) : (
+              {mobileSearchOpen ? (
+                <>
+                  <SearchIcon className="w-4 h-4 text-[#D1D1D6] shrink-0" />
+                  <input
+                    ref={mobileSearchRef}
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search notes..."
+                    aria-label="Search notes"
+                    className="w-full bg-transparent text-[16px] text-[#F5F5F7] placeholder-[#8E8E93] focus:outline-none transition-opacity duration-200"
+                  />
                   <button
                     type="button"
-                    onClick={openMobileSearch}
-                    aria-label="Search notes"
-                    className="w-full h-full inline-flex items-center justify-center text-[#F5F5F7] cursor-pointer"
+                    onClick={closeOrClearMobileSearch}
+                    aria-label={searchQuery ? 'Clear search' : 'Close search'}
+                    className="w-7 h-7 rounded-full inline-flex items-center justify-center text-[13px] text-[#AEAEB2] active:text-white active:bg-white/[0.1] shrink-0 cursor-pointer"
                   >
-                    <SearchIcon className="w-[18px] h-[18px] text-[#F5F5F7] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
+                    ✕
                   </button>
-                )}
-              </div>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={openMobileSearch}
+                  aria-label="Search notes"
+                  className="w-full h-full inline-flex items-center justify-center text-[#F5F5F7] cursor-pointer"
+                >
+                  <SearchIcon className="w-[18px] h-[18px] text-[#F5F5F7] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -1239,73 +1216,58 @@ export default function App() {
         {mobileView === 'note' && (
           <div
             key={`note-${activeNote.id}`}
-            onAnimationEnd={(e) => {
-              if (e.target === e.currentTarget && mobileNavDir === 'forward') {
-                setMobileNavDir(null)
-              }
-            }}
-            className={`absolute inset-0 z-10 flex flex-col h-full w-full bg-black ${
-              mobileNavDir === 'forward' ? 'ios-slide-in-right' : ''
-            }`}
+            className="absolute inset-0 z-10 flex flex-col h-full w-full bg-black"
           >
             <header className="pointer-events-none absolute top-0 inset-x-0 z-20 edge-fade-top-mobile flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-7">
-              <div
-                className={`liquid-chrome-breath ${
-                  noteChromeCompact ? 'scale-[0.86] -translate-y-[2px] opacity-75' : 'scale-100 translate-y-0 opacity-100'
-                }`}
+              <button
+                type="button"
+                onClick={openMobileHome}
+                aria-label="Back to home"
+                className="pointer-events-auto liquid-glass liquid-glass-interactive w-[42px] h-[42px] rounded-full inline-flex items-center justify-center text-[#F5F5F7] cursor-pointer"
               >
-                <button
-                  type="button"
-                  onClick={openMobileHome}
-                  aria-label="Back to home"
-                  className="pointer-events-auto liquid-glass liquid-glass-interactive w-[42px] h-[42px] rounded-full inline-flex items-center justify-center text-[#F5F5F7] cursor-pointer"
-                >
-                  <BackChevron />
-                </button>
-              </div>
+                <BackChevron />
+              </button>
 
-              <div
-                className={`liquid-chrome-breath ${
-                  noteChromeCompact && !isCopied
-                    ? 'scale-[0.86] -translate-y-[2px] opacity-75'
-                    : 'scale-100 translate-y-0 opacity-100'
+              <button
+                type="button"
+                onClick={copyActiveNoteLink}
+                onAnimationEnd={(e) => {
+                  if (e.target === e.currentTarget) setShareMorphAnim(null)
+                }}
+                aria-label="Copy link to this note"
+                className={`pointer-events-auto liquid-glass liquid-glass-spring liquid-glass-interactive h-[42px] rounded-full inline-flex items-center justify-center whitespace-nowrap text-[#F5F5F7] cursor-pointer ${
+                  isCopied ? 'w-[98px] px-3 gap-1.5 border-white/[0.22]' : 'w-[42px]'
+                } ${
+                  shareMorphAnim === 'open'
+                    ? 'liquid-jelly-open'
+                    : shareMorphAnim === 'close'
+                      ? 'liquid-jelly-close'
+                      : ''
                 }`}
               >
-                <button
-                  type="button"
-                  onClick={copyActiveNoteLink}
-                  onAnimationEnd={(e) => {
-                    if (e.target === e.currentTarget) setShareMorphAnim(null)
-                  }}
-                  aria-label="Copy link to this note"
-                  className={`pointer-events-auto liquid-glass liquid-glass-spring liquid-glass-interactive h-[42px] rounded-full inline-flex items-center justify-center whitespace-nowrap text-[#F5F5F7] cursor-pointer ${
-                    isCopied ? 'w-[98px] px-3 gap-1.5 border-white/[0.22]' : 'w-[42px]'
-                  } ${
-                    shareMorphAnim === 'open'
-                      ? 'liquid-jelly-open'
-                      : shareMorphAnim === 'close'
-                        ? 'liquid-jelly-close'
-                        : ''
-                  }`}
-                >
-                  {isCopied ? (
-                    <>
-                      <CheckIcon className="w-4 h-4 shrink-0 text-[#EAB308] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
-                      <span className="text-[13px] font-medium text-[#F5F5F7]">
-                        Copied
-                      </span>
-                    </>
-                  ) : (
-                    <ShareIcon />
-                  )}
-                </button>
-              </div>
+                {isCopied ? (
+                  <>
+                    <CheckIcon className="w-4 h-4 shrink-0 text-[#EAB308] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
+                    <span className="text-[13px] font-medium text-[#F5F5F7]">
+                      Copied
+                    </span>
+                  </>
+                ) : (
+                  <ShareIcon />
+                )}
+              </button>
             </header>
 
             <main
               ref={mobileReaderRef}
-              onScroll={handleMobileNoteScroll}
-              className="flex-1 overflow-y-auto bg-black"
+              onAnimationEnd={(e) => {
+                if (e.target === e.currentTarget && mobileNavDir === 'forward') {
+                  setMobileNavDir(null)
+                }
+              }}
+              className={`flex-1 overflow-y-auto bg-black ${
+                mobileNavDir === 'forward' ? 'ios-slide-in-right' : ''
+              }`}
             >
               <NoteContent note={activeNote} onSelectNote={selectNote} />
             </main>

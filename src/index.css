@@ -95,12 +95,6 @@ body,
   --lg-sheen: 1;
 }
 
-/* Scroll-linked elastic chrome breathing */
-.liquid-chrome-breath {
-  transition:
-    transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity 260ms ease;
-}
 
 /* Soft edge scrims so text gently dims as it scrolls behind floating glass controls */
 .edge-fade-top-mobile {
@@ -221,7 +215,6 @@ body,
 
   .liquid-glass-interactive,
   .liquid-glass-spring,
-  .liquid-chrome-breath,
   .liquid-glass::before {
     transition: none;
   }
