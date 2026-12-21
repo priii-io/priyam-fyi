@@ -17,19 +17,41 @@ export const WORK_NOTES = {
       },
       {
         type: 'p',
-        text: 'i was handed the india market and asked to scale it as much as possible, with no exact goal to follow. india is infamous for being a tough market for subscription businesses, so i was kinda scared to be fair.',
+        text: 'i was handed the india market and asked to scale it as far as it could go, with no rigid playbook or target to lean on. india has a reputation for being brutal for consumer subscription apps, so to be honest, i was a little scared walking in.',
       },
       {
         type: 'p',
-        text: 'turns out india does pay if you show them the potential and ask them politely. scaled our ugc engine to 200M+ monthly organic views with a handful of creators (10x installs and 12x more purchases vs feb 2026). took over meta paid creatives in october as a challenge and doubled weekly creative output with 50% less effort while staying roas positive.',
+        text: 'turns out india does pay if you actually understand the audience, show them what the product can do, and ask properly. once we stopped chasing vanity reach and started optimizing for intent and product fit, the numbers moved fast.',
+      },
+      { type: 'h2', text: 'organic ugc & meta paid' },
+      {
+        type: 'p',
+        parts: [
+          { text: 'i built and scaled our india organic ugc engine to ' },
+          { text: '1B+ views this year (200M-250M+/mo)', bold: true },
+          { text: ' with a handful of creators, driving ' },
+          { text: '10x installs', bold: true },
+          { text: ' and ' },
+          { text: '12x more purchases', bold: true },
+          { text: ' vs feb 2026 (growing india organic revenue ' },
+          { text: '3.5x in 3 months', bold: true },
+          {
+            text: '). i source and brief creators directly myself instead of outsourcing ugc to agencies, because taste and product intuition get watered down the second you put a middleman in between.',
+          },
+        ],
       },
       {
         type: 'p',
-        text: 'ran icp experiments and partnerships to turn views into actual paid users, growing india organic revenue 3.5x in 3 months.',
+        text: 'in october, i also took over meta paid creatives as a challenge. cleaned up the testing loop and doubled our weekly creative output with 50% less effort while staying roas positive.',
+      },
+      { type: 'h2', text: 'product, paywalls & internal ai ops' },
+      {
+        type: 'p',
+        text: 'getting views is only half the job if the funnel leaks after the tap. so i also work across icp experiments, partnerships, onboarding flows, and interactive paywall prototypes that go straight to engineering.',
       },
       {
         type: 'p',
-        text: 'also built internal ai bots (thakur and basanti, with zero coding background) to automate ops workflows, reporting, and creator/creative and funnel checks, plus interactive paywall prototypes handed straight to engineering.',
+        text: 'on the ops side, i built internal ai bots (thakur and basanti) to automate repetitive reporting, comment workflows, creative checks, and funnel diagnostics so the team spends time thinking instead of copy-pasting spreadsheets.',
       },
       {
         type: 'p',
@@ -67,21 +89,23 @@ export const WORK_NOTES = {
       },
       {
         type: 'p',
-        text: 'bingelabs came at a point in life when i was second guessing if i should even get into content and social media marketing. thankfully i stuck with it.',
+        text: 'bingelabs came along at a weird point when i was seriously second-guessing whether i even wanted to stay in content and social media. sticking it out ended up being one of the best calls i made.',
       },
       {
         type: 'p',
-        text: 'joined on the post-production team and moved into strategy and execution, shipping 50+ projects in tight turnarounds while pursuing my mba.',
-      },
-      { type: 'h2', text: 'selected proof' },
-      {
-        type: 'ul',
-        items: [
-          [{ text: '2B+ organic impressions across 50+ founder, vc, and consumer brand projects' }],
-          [{ text: 'ground zero (famous studios): 0 -> 100k in 6 months, then 100k -> 200k in 1 month' }],
-          [{ text: 'the maharashtra story (yourstory): 0 -> 100k in 4-6 months' }],
-          [{ text: 'scaled multiple founder and brand accounts from 0 to 100k in under 6 months' }],
+        parts: [
+          {
+            text: 'i started on the post-production team and gradually moved into end-to-end strategy and execution, shipping 50+ projects on tight turnarounds while finishing my mba on the side. ironically, all the business insights i picked up while strategizing for the founders and operators i worked with there are also what helped me crack my mba interviews. across three years, the systems we built for founders, vcs, and consumer brands crossed ',
+          },
+          { text: '2B+ organic impressions', bold: true },
+          {
+            text: ". a couple of runs i'm still proud of: taking ground zero (famous studios) from 0 to 100k in 6 months and then 100k to 200k in a single month, taking yourstory's the maharashtra story from 0 to 100k in 4-6 months, and helping multiple founder and brand pages cross their first 100k in under half a year.",
+          },
         ],
+      },
+      {
+        type: 'p',
+        text: 'somewhere in the middle of all that, i also picked up a ton of voiceover side projects. if you were scrolling instagram in india between 2023 and 2026, there is a decent chance you have scrolled past my voice.',
       },
       { type: 'h2', text: 'folks & brands i worked with' },
       {
@@ -104,10 +128,6 @@ export const WORK_NOTES = {
           ],
         ],
       },
-      {
-        type: 'p',
-        text: "also took on voiceover side projects for tonnes of clients. you've probably heard my voice if you were on instagram between 2023 and 2026.",
-      },
     ],
   },
 
@@ -129,20 +149,19 @@ export const WORK_NOTES = {
       },
       {
         type: 'p',
-        text: "a short summer internship i took up in the founder's office to try out b2b enterprise ai from the inside.",
-      },
-      {
-        type: 'ul',
-        items: [
-          [{ text: 'ran cxo outreach for ai automation pilots across edtech and retail' }],
-          [{ text: 'designed and built the company website on framer' }],
-          [{ text: 'built content and design sops for founder branding' }],
-          [{ text: 'ran founder-led linkedin and meta campaigns (2.5x inbound leads)' }],
-        ],
+        text: "took up a short summer stint in the founder's office because i wanted to see b2b enterprise ai from the inside instead of just reading about it.",
       },
       {
         type: 'p',
-        text: 'short stint, shipped what mattered, and left with a sharper filter for the teams i want to work with.',
+        parts: [
+          {
+            text: 'in a few months, i designed and built the company website on framer, ran cxo outreach for ai automation pilots across edtech and retail, wrote content and design sops for founder branding, and ran founder-led linkedin and meta campaigns that lifted inbound leads ',
+          },
+          { text: '2.5x', bold: true },
+          {
+            text: '. short stint, shipped what actually mattered, and walked away with a much sharper filter for the kind of teams i want to build with.',
+          },
+        ],
       },
     ],
   },
@@ -158,32 +177,15 @@ export const WORK_NOTES = {
     blocks: [
       {
         type: 'p',
-        text: "started at 15 in 2016 scripting, directing, editing, and designing audio and visuals on my mother's youtube channel, alongside short films, audio dramas, stage plays, and content strategy for institutions.",
+        text: "started at 15 in 2016 scripting, directing, editing, and designing audio and visuals for my mother's youtube channel, alongside short films, audio dramas, stage plays, and content work for institutions. between 2016 and 2020, a few of those projects screened across india and at events in boston, new york, and sydney. that decade of making things from scratch is what eventually turned into narrative direction, founder formats, and voiceover credits for yourstory, famous studios, and kukufm.",
       },
       {
         type: 'p',
-        text: 'between 2016 and 2020, selected works were screened across india and at events and conferences in boston, new york, and sydney. that decade of making things from scratch turned into narrative direction, founder formats, and voiceover credits for yourstory, famous studios, and kukufm.',
+        text: 'before bingelabs, i got my early agency and brand reps at krivi digital, running end-to-end content ops and post-production across 20+ brand campaigns (scaling monthly output 3x with a 50%+ lift in engagement), and at growthschool building founder-led content formats (+15% engagement).',
       },
       {
-        type: 'ul',
-        items: [
-          [
-            {
-              text: 'krivi digital: ran end-to-end content operations and post-production across 20+ brand campaigns (scaled monthly output 3x with 50%+ lift in audience engagement)',
-            },
-          ],
-          [
-            {
-              text: 'growthschool: built founder-led content formats (+15% engagement)',
-            },
-          ],
-          [
-            {
-              text: "education: statistics at pgdav college, university of delhi (led raaga to 11 podium finishes) and digital business at iiit lucknow (8.33 cgpa, launched confluence'25)",
-            },
-          ],
-          [{ text: 'also picked up uceed 2020 all india rank 189 along the way' }],
-        ],
+        type: 'p',
+        text: "on the school side: studied statistics at pgdav college, university of delhi (where i ran raaga to 11 podium finishes), picked up uceed 2020 all india rank 189 along the way, and later did my mba in digital business at iiit lucknow (8.33 cgpa, launched confluence'25).",
       },
     ],
   },
