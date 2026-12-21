@@ -74,12 +74,6 @@ export const WRITING_NOTES = {
       { type: 'h2', text: '1. problem unaware' },
       { type: 'subhead', text: "they don't even know they have a problem yet." },
       {
-        type: 'image',
-        src: `${IMG_BASE}/02-chill-guy.jpg`,
-        alt: 'Chill Guy standing calmly in a field',
-        caption: 'they just chilling',
-      },
-      {
         type: 'p',
         text: "this is the hardest audience to convert, and the biggest pool of eyeballs on cold feeds. if your creator opens holding the product or demoing features like a street hawker, people swipe away in half a second because you're selling a fix to something they never even cared about.",
       },
@@ -118,11 +112,6 @@ export const WRITING_NOTES = {
       {
         type: 'subhead',
         text: "they know the pain, they feel it deeply. they just don't know a fix like yours exists.",
-      },
-      {
-        type: 'image',
-        src: `${IMG_BASE}/04-this-is-fine.jpg`,
-        alt: 'This is fine dog sitting in a burning room',
       },
       {
         type: 'p',
@@ -164,11 +153,6 @@ export const WRITING_NOTES = {
         text: "they know the category exists and they're window shopping or they use your competitor.",
       },
       {
-        type: 'image',
-        src: `${IMG_BASE}/06-distracted-boyfriend.jpg`,
-        alt: 'Distracted boyfriend meme representing competitor switching',
-      },
-      {
         type: 'p',
         text: "if you're launching into a crowded space, most of your high-intent buyers live here. they know their problem, they know apps/products like yours exist, and they're probably already using your competitor.",
       },
@@ -201,11 +185,6 @@ export const WRITING_NOTES = {
         text: "they already know you, they're on the fence, lurking like a stalker.",
       },
       {
-        type: 'image',
-        src: `${IMG_BASE}/07-jim-blinds.jpg`,
-        alt: 'Jim peering through window blinds meme',
-      },
-      {
         type: 'p',
         text: 'these people saw your creator twice last week, tapped your profile, or maybe even downloaded the app and decided not to buy at the paywall.',
       },
@@ -225,11 +204,6 @@ export const WRITING_NOTES = {
       },
 
       { type: 'h2', text: 'same solution, but 4 different first 3 seconds' },
-      {
-        type: 'image',
-        src: `${IMG_BASE}/08-four-hooks-timeline.jpg`,
-        alt: 'Branching timeline representing four distinct opening hooks',
-      },
       {
         type: 'p',
         text: "say you're briefing creators for an ai voice-dictation app (👀) for laptops. you can work with four totally different opening lines:",
@@ -274,19 +248,6 @@ export const WRITING_NOTES = {
           { text: 'dead corporate brochure', italic: true },
           { text: ' instead of a solid stage 3 and 4 proof.' },
         ],
-      },
-      {
-        type: 'p',
-        parts: [
-          { text: 'and this is ' },
-          { text: 'exactly', italic: true },
-          { text: ' how it looks like:' },
-        ],
-      },
-      {
-        type: 'image',
-        src: `${IMG_BASE}/09-horse-drawing.jpg`,
-        alt: 'Unfinished horse drawing meme showing a polished start and broken finish',
       },
       {
         type: 'p',
