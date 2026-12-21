@@ -435,8 +435,9 @@ const SIDEBAR_STORAGE_KEY = 'priyam_fyi_sidebar_width'
 export default function App() {
   const initialState = useMemo(() => parseHashState(), [])
   const [activeNoteId, setActiveNoteId] = useState(initialState.noteId)
+  const [mobileOverlayNoteId, setMobileOverlayNoteId] = useState(initialState.noteId)
   const [mobileView, setMobileView] = useState(initialState.mobileView)
-  const [mobileNavDir, setMobileNavDir] = useState(null)
+  const [mobileTransition, setMobileTransition] = useState(null)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [mobileSearchAnim, setMobileSearchAnim] = useState(null)
   const [suppressSearchSpring, setSuppressSearchSpring] = useState(false)
@@ -504,11 +505,13 @@ export default function App() {
   const mobileSearchRef = useRef(null)
   const copyTimerRef = useRef(null)
   const pendingNavRafRef = useRef(null)
+  const navTransitionTimerRef = useRef(null)
 
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
       if (pendingNavRafRef.current) cancelAnimationFrame(pendingNavRafRef.current)
+      if (navTransitionTimerRef.current) clearTimeout(navTransitionTimerRef.current)
     }
   }, [])
 
@@ -541,10 +544,31 @@ export default function App() {
     homeScrollTopRef.current = Math.min(maxScroll, Math.max(0, el.scrollTop))
   }, [])
 
+  const scheduleTransitionClear = useCallback(() => {
+    if (navTransitionTimerRef.current) clearTimeout(navTransitionTimerRef.current)
+    navTransitionTimerRef.current = setTimeout(() => {
+      navTransitionTimerRef.current = null
+      setMobileTransition(null)
+    }, 410)
+  }, [])
+
   const commitNoteNavigation = useCallback(
     (noteId, { pushHistory = true, animateMobile = true } = {}) => {
       const isHome = noteId === DEFAULT_NOTE_ID
-      if (animateMobile) setMobileNavDir(isHome ? 'back' : 'forward')
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const shouldAnimate = animateMobile && !prefersReducedMotion
+      if (!isHome) {
+        setMobileOverlayNoteId(noteId)
+      }
+      if (shouldAnimate) {
+        setMobileTransition(isHome ? 'pop' : 'push')
+        scheduleTransitionClear()
+      } else {
+        if (navTransitionTimerRef.current) clearTimeout(navTransitionTimerRef.current)
+        setMobileTransition(null)
+      }
       setActiveNoteId(noteId)
       setMobileView(isHome ? 'home' : 'note')
       setMobileSearchOpen(false)
@@ -575,7 +599,7 @@ export default function App() {
         desktopReaderRef.current.scrollTop = 0
       }
     },
-    [resetReaderScrollTop],
+    [resetReaderScrollTop, scheduleTransitionClear],
   )
 
   const selectNote = useCallback(
@@ -610,7 +634,16 @@ export default function App() {
   )
 
   const openMobileHome = useCallback(() => {
-    setMobileNavDir('back')
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!prefersReducedMotion) {
+      setMobileTransition('pop')
+      scheduleTransitionClear()
+    } else {
+      if (navTransitionTimerRef.current) clearTimeout(navTransitionTimerRef.current)
+      setMobileTransition(null)
+    }
     setMobileView('home')
     setActiveNoteId(DEFAULT_NOTE_ID)
     setMobileSearchAnim(null)
@@ -622,7 +655,7 @@ export default function App() {
         window.location.pathname,
       )
     }
-  }, [])
+  }, [scheduleTransitionClear])
 
   const openMobileSearch = useCallback(() => {
     setSuppressSearchSpring(false)
@@ -644,24 +677,29 @@ export default function App() {
 
   useEffect(() => {
     const syncFromHistory = (event) => {
+      if (navTransitionTimerRef.current) {
+        clearTimeout(navTransitionTimerRef.current)
+        navTransitionTimerRef.current = null
+      }
+      // Skip our CSS slide when navigating via Safari's native edge-swipe gesture
+      setMobileTransition(null)
       if (event?.state?.mobileView) {
         const nextView =
           event.state.mobileView === 'list' ? 'home' : event.state.mobileView
-        // Skip our CSS slide when returning via Safari's native swipe-back gesture
-        setMobileNavDir(null)
         setMobileView(nextView)
         if (event.state.noteId && NOTES[event.state.noteId]) {
           setActiveNoteId(event.state.noteId)
+          if (nextView === 'note') setMobileOverlayNoteId(event.state.noteId)
         }
         if (nextView === 'note') {
           resetReaderScrollTop()
         }
       } else {
         const parsed = parseHashState()
-        setMobileNavDir(null)
         setMobileView(parsed.mobileView)
         setActiveNoteId(parsed.noteId)
         if (parsed.mobileView === 'note') {
+          setMobileOverlayNoteId(parsed.noteId)
           resetReaderScrollTop()
         }
       }
@@ -1033,17 +1071,14 @@ export default function App() {
         {/* MOBILE HOME LAYER (always mounted so scrollTop survives Safari swipe-back) */}
         <div
           aria-hidden={mobileView === 'note'}
-          onAnimationEnd={(e) => {
-            if (e.target === e.currentTarget && mobileNavDir === 'back') {
-              setMobileNavDir(null)
-            }
-          }}
           className={`absolute inset-0 flex flex-col h-full w-full bg-black ${
-            mobileView === 'note'
-              ? 'pointer-events-none invisible'
-              : mobileNavDir === 'back'
-                ? 'ios-slide-in-left'
-                : ''
+            mobileTransition === 'push'
+              ? 'pointer-events-none ios-home-push-out'
+              : mobileTransition === 'pop'
+                ? 'ios-home-pop-in'
+                : mobileView === 'note'
+                  ? 'pointer-events-none invisible'
+                  : ''
           }`}
         >
           <div
@@ -1213,10 +1248,25 @@ export default function App() {
         </div>
 
         {/* MOBILE NOTE READER OVERLAY */}
-        {mobileView === 'note' && (
+        {(mobileView === 'note' || mobileTransition === 'pop') && (
           <div
-            key={`note-${activeNote.id}`}
-            className="absolute inset-0 z-10 flex flex-col h-full w-full bg-black"
+            key={`note-${mobileOverlayNoteId}`}
+            onAnimationEnd={(e) => {
+              if (e.target === e.currentTarget && mobileTransition) {
+                if (navTransitionTimerRef.current) {
+                  clearTimeout(navTransitionTimerRef.current)
+                  navTransitionTimerRef.current = null
+                }
+                setMobileTransition(null)
+              }
+            }}
+            className={`absolute inset-0 z-10 flex flex-col h-full w-full bg-black ${
+              mobileTransition === 'push'
+                ? 'ios-note-push-in'
+                : mobileTransition === 'pop'
+                  ? 'pointer-events-none ios-note-pop-out'
+                  : ''
+            }`}
           >
             <header className="pointer-events-none absolute top-0 inset-x-0 z-20 edge-fade-top-mobile flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-7">
               <button
@@ -1260,16 +1310,12 @@ export default function App() {
 
             <main
               ref={mobileReaderRef}
-              onAnimationEnd={(e) => {
-                if (e.target === e.currentTarget && mobileNavDir === 'forward') {
-                  setMobileNavDir(null)
-                }
-              }}
-              className={`flex-1 overflow-y-auto bg-black ${
-                mobileNavDir === 'forward' ? 'ios-slide-in-right' : ''
-              }`}
+              className="flex-1 overflow-y-auto bg-black"
             >
-              <NoteContent note={activeNote} onSelectNote={selectNote} />
+              <NoteContent
+                note={NOTES[mobileOverlayNoteId] || activeNote}
+                onSelectNote={selectNote}
+              />
             </main>
 
             <div
