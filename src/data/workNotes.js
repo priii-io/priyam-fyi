@@ -21,11 +21,11 @@ export const WORK_NOTES = {
       },
       {
         type: 'p',
-        text: 'turns out india does pay if you show them the potential and ask them politely. scaled our ugc engine 3x in 6 months, tripling organic reach along with it. took over meta paid creatives in october as a challenge and doubled weekly creative output with 50% less effort while staying roas positive.',
+        text: 'turns out india does pay if you show them the potential and ask them politely. scaled our ugc engine to 200M+ monthly organic views with a handful of creators (10x installs and 12x more purchases vs feb 2026). took over meta paid creatives in october as a challenge and doubled weekly creative output with 50% less effort while staying roas positive.',
       },
       {
         type: 'p',
-        text: 'ran icp experiments and partnerships to turn views into actual paid users. between june and november, india revenue grew 3x.',
+        text: 'ran icp experiments and partnerships to turn views into actual paid users, growing india organic revenue 3.5x in 3 months.',
       },
       {
         type: 'p',
@@ -34,7 +34,12 @@ export const WORK_NOTES = {
       {
         type: 'p',
         parts: [
-          { text: 'full breakdown: ' },
+          { text: 'full breakdowns: ' },
+          {
+            text: 'why your ugc videos die',
+            noteId: 'why-your-ugc-videos-die',
+          },
+          { text: ' · ' },
           {
             text: '< ₹10L to ₹1.2Cr+/mo in india: why reach ≠ growth ↗',
             portfolioHash: 'blog/consumer-distribution-india',

@@ -6,14 +6,16 @@ export const EXTRA_NOTES = {
     folderId: 'writing',
     emoji: '✍️',
     title: 'writing',
-    dateShort: 'Dec 14, 2026',
-    timestamp: 'Updated December 14, 2026',
-    preview: 'essays and case studies live on priyamtahabilder.in.',
+    dateShort: 'Dec 21, 2026',
+    timestamp: 'Updated December 21, 2026',
+    preview: 'essays and case studies across priyam.fyi and priyamtahabilder.in.',
     blocks: [
       {
         type: 'p',
         parts: [
-          { text: 'all full-length essays and case studies live over on ' },
+          { text: 'essays and case studies split across ' },
+          { text: 'priyam.fyi', noteId: 'why-your-ugc-videos-die' },
+          { text: ' and ' },
           { text: 'priyamtahabilder.in (blog) ↗', portfolioHash: 'blog' },
           { text: '.' },
         ],
@@ -24,11 +26,20 @@ export const EXTRA_NOTES = {
         items: [
           [
             {
+              text: 'why your ugc videos die',
+              noteId: 'why-your-ugc-videos-die',
+            },
+            {
+              text: " (dec 2026) - applying eugene schwartz's 4 stages of awareness to short-form ugc, with creator brief splits and examples from oura, cal ai, and perplexity.",
+            },
+          ],
+          [
+            {
               text: '< ₹10L to ₹1.2Cr+/mo in india: why reach ≠ growth ↗',
               portfolioHash: 'blog/consumer-distribution-india',
             },
             {
-              text: ' (aug 2026, updated dec 2026) - why maximizing reach does not equal maximizing growth, how 100 ideas turned into 6 heroes, and sustaining 160M+ monthly views optimised for conversion.',
+              text: ' (aug 2026, updated dec 2026) - why maximizing reach does not equal maximizing growth, how 100 ideas turned into 6 heroes, and scaling to 200M+ monthly organic views optimised for conversion.',
             },
           ],
         ],

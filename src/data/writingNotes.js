@@ -1,0 +1,317 @@
+export const WRITING_NOTES = {
+  'why-your-ugc-videos-die': {
+    id: 'why-your-ugc-videos-die',
+    folderId: 'writing',
+    emoji: '🎯',
+    title: 'why your ugc videos die',
+    dateShort: 'Dec 21, 2026',
+    timestamp: 'December 21, 2026',
+    preview:
+      'stages of awareness for short-form ugc: how to hit 200M+ monthly views without blaming the creator.',
+    blocks: [
+      {
+        type: 'meta',
+        parts: [
+          { text: 'stages of awareness · short-form ugc · ~6 min read' },
+        ],
+      },
+      {
+        type: 'p',
+        text: 'when people ask how i cracked ugc, they usually expect a secret hook template or some viral editing hack.',
+      },
+      {
+        type: 'p',
+        text: 'for context: this is the exact framework i used at stimuler to hit 200M+ monthly organic views with a handful of creators in india. got 10x installs, and 12x more purchases vs feb 2026.',
+      },
+      {
+        type: 'p',
+        text: 'copying hooks is a quick shortcut, sure, but not a real strategy.',
+      },
+      {
+        type: 'p',
+        text: "i've legit seen people run the exact same content piece with the same few hooks to all audiences, be it the ones who have never heard of their problem, or people who are already using a competitor's product. it's like serving an oats bowl when they ordered a pizza.",
+      },
+      {
+        type: 'p',
+        text: 'then they blame the creator for not warming up the account well, or call the edit a dud.',
+      },
+      {
+        type: 'p',
+        text: 'the missing layer is almost always stages of awareness.',
+      },
+      {
+        type: 'p',
+        text: "eugene schwartz coined this back in the 60s for print copy, but it maps 1:1 to short-form ugc today. on reels and tiktok, your first 3 seconds (hook + visual format) is your targeting. whoever stops scrolling tells the algorithm who to push the video to next.",
+      },
+      {
+        type: 'p',
+        text: "every person scrolling past your creator sits in one of four buckets. your hook, your format, and when you show the product have to match the bucket they're actually in.",
+      },
+
+      { type: 'h2', text: '1. problem unaware' },
+      {
+        type: 'p',
+        text: "they don't even know they have a problem yet.",
+      },
+      {
+        type: 'p',
+        text: "this is the hardest audience to convert, and the biggest pool of eyeballs on cold feeds. if your creator opens holding the product or demoing features like a street hawker, people swipe away in half a second because you're selling a fix to something they never even cared about.",
+      },
+      {
+        type: 'p',
+        text: "your job here is to surface a friction they've accepted as normal, and have been living with without solving it.",
+      },
+      {
+        type: 'p',
+        text: 'look at how oura took over reels and tiktok. nobody outside pro athletes woke up in 2019 caring about hrv and recovery scores. what actually blew it up was creators posting videos like "my ring told me i was stressed at brunch" or "my ring caught my fever two days before i felt sick." people had to realize invisible sleep and recovery drops WERE a measurable problem before anyone cared about wearing a smart ring.',
+      },
+      {
+        type: 'ul',
+        items: [
+          [
+            {
+              text: 'ugc formats that work here: street interviews, relatable skits, day-in-the-life clips, weird stats, disguised storytimes.',
+            },
+          ],
+          [
+            {
+              text: 'the rule: keep the product out of the first half of the video. earn the right to stay in their feed first, then bridge to the problem.',
+            },
+          ],
+        ],
+      },
+
+      { type: 'h2', text: '2. problem aware (solution unaware)' },
+      {
+        type: 'p',
+        text: "they know the pain, they feel it deeply. they just don't know a fix like yours exists.",
+      },
+      {
+        type: 'p',
+        text: "these people can't shut up about the problem. their friends and family are tired of them whining about it. they just assume it's a normal part of life, or they're hacking around it with something worse, inefficient, expensive, or exhausting.",
+      },
+      {
+        type: 'p',
+        text: 'this is the sweet spot for viral consumer-app ugc. here you lead with the pain they already recognize, twist the knife a little bit 🤏 on the annoying old habit, and introduce your product as the obvious new mechanism.',
+      },
+      {
+        type: 'p',
+        text: 'cal ai blew up with this, as you probably already realize (please go read about them if you haven\'t already). millions of people hated tracking calories because typing "150g grilled chicken breast" into myfitnesspal three times a day is just sad after a point. cal ai didn\'t waste 20 seconds explaining what "calorie deficit" is. their hook was just "stop logging food manually," followed by a 2-second clip of someone snapping a photo of their plate and getting the macros instantly. the show and tell worked crazy.',
+      },
+      {
+        type: 'ul',
+        items: [
+          [
+            {
+              text: 'ugc formats that work here: "pov: you\'re still doing x manually," old-way vs. new-way split screens, green-screen rants, "why is nobody talking about this" demos.',
+            },
+          ],
+          [
+            {
+              text: 'the rule: show the annoying workaround in seconds 0 to 3, flash the new way by second 5.',
+            },
+          ],
+        ],
+      },
+
+      { type: 'h2', text: '3. solution aware' },
+      {
+        type: 'p',
+        text: "they know the category exists and they're window shopping or they use your competitor.",
+      },
+      {
+        type: 'p',
+        text: "if you're launching into a crowded space, most of your high-intent buyers live here. they know their problem, they know apps/products like yours exist, and they're probably already using your competitor.",
+      },
+      {
+        type: 'p',
+        text: "explaining the basic problem to these people is redundant. they're way past that.",
+      },
+      {
+        type: 'p',
+        text: 'here your usp has to carry the video. call out why the default option is annoying and show why yours is faster, sharper, or less painful to use.',
+      },
+      {
+        type: 'p',
+        text: 'think about all the "i tested 5 ai note-takers so you don\'t have to" reels, or creators running a 20-second split screen against the default everyone already uses (like showing why they dropped google for perplexity to get one cited answer instead of ten seo-bloated links). the viewer gets clarity in two seconds instead of digging through an app store page wondering if it beats what they already pay for.',
+      },
+      {
+        type: 'ul',
+        items: [
+          [
+            {
+              text: 'ugc formats that work here: head-to-head comparisons, "why i switched from [competitor]," honest tier lists, side-by-side speed tests.',
+            },
+          ],
+          [
+            {
+              text: 'the rule: expect a lower view ceiling than stages 1 and 2, and a much higher install rate. these videos crush on organic search and paid ugc whitelisting.',
+            },
+          ],
+        ],
+      },
+
+      { type: 'h2', text: '4. product aware' },
+      {
+        type: 'p',
+        text: "they already know you, they're on the fence, lurking like a stalker.",
+      },
+      {
+        type: 'p',
+        text: 'these people saw your creator twice last week, tapped your profile, or maybe even downloaded the app and decided not to buy at the paywall.',
+      },
+      {
+        type: 'p',
+        text: "showing them another generic top-of-funnel hook is a sorry waste. they already know what you do. they're stalling on price, trust, or pure laziness.",
+      },
+      {
+        type: 'ul',
+        items: [
+          [
+            {
+              text: 'ugc formats that work here: pinned videos on your brand page, "how i actually use this every day," comment-reply videos answering "is it free?" or "does it actually work for x?," and clean limited-time offer clips for urgency.',
+            },
+          ],
+          [
+            {
+              text: 'the rule: stop chasing viral views on stage 4. its entire job is closing profile stalkers and warm viewers who already saw your stage 1 or 2 videos twice.',
+            },
+          ],
+        ],
+      },
+
+      { type: 'h2', text: 'same solution, but 4 different first 3 seconds' },
+      {
+        type: 'p',
+        text: "say you're briefing creators for an ai voice-dictation app (👀) for laptops. you can work with four totally different opening lines:",
+      },
+      {
+        type: 'ul',
+        items: [
+          [
+            {
+              text: 'problem unaware: "you spend 3 hours a day typing stuff you could\'ve said out loud in 20 minutes"',
+            },
+          ],
+          [
+            {
+              text: 'problem aware: "if your brain moves faster than your fingers, stop typing your slack replies manually"',
+            },
+          ],
+          [
+            {
+              text: 'solution aware: "apple dictation butchers half your sentences. watch what happens when i say the same thing here"',
+            },
+          ],
+          [
+            {
+              text: 'product aware: "for everyone asking if it works offline, we just dropped local mode + a 14-day free trial this week"',
+            },
+          ],
+        ],
+      },
+      {
+        type: 'p',
+        text: 'notice how the first hook would bore a warm profile visitor, and the fourth hook would die in 300-view jail on a cold feed.',
+      },
+
+      { type: 'h2', text: 'where most ugc funnels actually break' },
+      {
+        type: 'p',
+        text: 'getting the reel right is only half of it. you need to fix the pipeline for when someone gets curious and taps your profile or searches the app store.',
+      },
+      {
+        type: 'p',
+        text: 'if a stage 2 reel pops off and sends 30,000 people to your page, your 3 pinned videos and bio look like a dead corporate brochure instead of a solid stage 3 and 4 proof.',
+      },
+      {
+        type: 'p',
+        text: 'or they search your app on the app store and immediately get slapped with a cold paywall that has zero connection to the pain from the reel they just watched.',
+      },
+
+      { type: 'h2', text: 'how to run this with creators?' },
+      {
+        type: 'p',
+        text: 'the best creators are the ones with real autonomy. give them the map so they can think for themselves instead of reading scripts like robots.',
+      },
+      {
+        type: 'p',
+        text: 'walk them through these 4 stages in plain english before their first batch of shoots until it clicks. make them ask questions and give product-oriented answers.',
+      },
+      {
+        type: 'p',
+        text: 'and never lock your creators into one stage forever. experiment across the stages.',
+      },
+      {
+        type: 'p',
+        text: 'if you only shoot stage 1, you collect meaningless views, zero revenue, and burn cash on milestone bonuses. if you only shoot stage 4, you rot in sub-1k view jail and blame the creator or the algo.',
+      },
+      {
+        type: 'p',
+        text: 'a sane starting split for weekly creator briefs:',
+      },
+      {
+        type: 'ul',
+        items: [
+          [{ text: '70 to 80% stage 1 and 2 to pull in fresh cold viewers' }],
+          [
+            {
+              text: '20 to 30% stage 3 and 4 for comparisons, comment replies, pinned profile conversion, and paid whitelisting',
+            },
+          ],
+        ],
+      },
+      {
+        type: 'p',
+        text: 'so, next time a ugc batch flops, grill your strategist before you fire your growth intern or creator.',
+      },
+      {
+        type: 'p',
+        parts: [
+          {
+            text: 'if you want the sequel on why all this reach still dies without the right product and paywall, read my piece on ',
+          },
+          {
+            text: 'reach vs growth ↗',
+            portfolioHash: 'blog/consumer-distribution-india',
+          },
+          { text: ' next.' },
+        ],
+      },
+
+      { type: 'h2', text: 'who am i?' },
+      {
+        type: 'p',
+        parts: [
+          { text: "i'm priyam. i am the founding growth strategist at " },
+          { text: '@StimulerApp', href: 'https://stimuler.tech' },
+          {
+            text: '. grew organic revenue for india by 3.5x in 3 months being heavily ugc pilled.',
+          },
+        ],
+      },
+      {
+        type: 'p',
+        text: 'before this, i spent 5+ years straight running content strategy and post-production for dr ritesh malik, think school, arjun vaidya, ground zero (famous studios) along with 50+ founder, vc, and consumer brand projects (2B+ organic impressions).',
+      },
+      {
+        type: 'p',
+        text: 'i write about consumer distribution, ugc systems, and paid creatives.',
+      },
+      {
+        type: 'p',
+        muted: true,
+        parts: [
+          { text: '@priii_io', href: 'https://x.com/priii_io' },
+          { text: ' | ' },
+          { text: 'priyam.fyi', noteId: 'start-here' },
+        ],
+      },
+      {
+        type: 'p',
+        muted: true,
+        text: "share this with your creative strategist for results in 21 days because i'm a bengali and i know black magic.",
+      },
+    ],
+  },
+}

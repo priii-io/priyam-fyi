@@ -2,12 +2,14 @@ import { FOLDERS } from './folders'
 import { PINNED_NOTES } from './pinnedNotes'
 import { WORK_NOTES } from './workNotes'
 import { EXTRA_NOTES } from './extraNotes'
+import { WRITING_NOTES } from './writingNotes'
 
 export { FOLDERS }
 
 export const NOTES = {
   ...PINNED_NOTES,
   ...WORK_NOTES,
+  ...WRITING_NOTES,
   ...EXTRA_NOTES,
 }
 
