@@ -432,30 +432,95 @@ const SIDEBAR_MIN_WIDTH = 220
 const SIDEBAR_MAX_WIDTH = 420
 const SIDEBAR_STORAGE_KEY = 'priyam_fyi_sidebar_width'
 
+function createBezelDisplacementMap(width = 256, height = 96) {
+  if (typeof document === 'undefined') return ''
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return ''
+  const img = ctx.createImageData(width, height)
+  const data = img.data
+  const bezel = Math.min(width, height) * 0.28
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const dxLeft = x
+      const dxRight = width - 1 - x
+      const dyTop = y
+      const dyBottom = height - 1 - y
+      const distX = Math.min(dxLeft, dxRight)
+      const distY = Math.min(dyTop, dyBottom)
+
+      let nx = 0
+      let ny = 0
+      if (distX < bezel) {
+        const t = 1 - distX / bezel
+        const curve = Math.sin(t * Math.PI * 0.5)
+        nx = dxLeft < dxRight ? -curve : curve
+      }
+      if (distY < bezel) {
+        const t = 1 - distY / bezel
+        const curve = Math.sin(t * Math.PI * 0.5)
+        ny = dyTop < dyBottom ? -curve : curve
+      }
+      const idx = (y * width + x) * 4
+      data[idx] = Math.round(128 + nx * 127)
+      data[idx + 1] = Math.round(128 + ny * 127)
+      data[idx + 2] = 128
+      data[idx + 3] = 255
+    }
+  }
+  ctx.putImageData(img, 0, 0)
+  return canvas.toDataURL('image/png')
+}
+
 function LiquidGlassTuner() {
   const [open, setOpen] = useState(false)
+  const [mode, setMode] = useState('current')
   const [blur, setBlur] = useState(8)
   const [tint, setTint] = useState(0.26)
   const [sat, setSat] = useState(200)
   const [rim, setRim] = useState(0.26)
+  const mapUrl = useMemo(() => createBezelDisplacementMap(256, 96), [])
 
   useEffect(() => {
     const root = document.documentElement
+    root.dataset.glassMode = mode
     root.style.setProperty('--lg-blur', `${blur}px`)
     root.style.setProperty('--lg-tint', String(tint))
     root.style.setProperty('--lg-sat', `${sat}%`)
     root.style.setProperty('--lg-rim', String(rim))
-  }, [blur, tint, sat, rim])
+  }, [mode, blur, tint, sat, rim])
 
   return (
     <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] right-4 md:top-auto md:bottom-4 md:right-4 z-50 flex flex-col items-end gap-2">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="liquid-glass liquid-glass-interactive px-3 py-1.5 rounded-full text-[11.5px] font-medium text-[#EAB308] cursor-pointer"
-      >
-        {open ? 'Hide Glass' : `Glass · ${blur}px`}
-      </button>
+      {mapUrl && (
+        <svg aria-hidden="true" width="0" height="0" className="absolute pointer-events-none">
+          <defs>
+            <filter id="liquid-bezel-refract" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+              <feImage href={mapUrl} x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="bezelMap" />
+              <feDisplacementMap in="SourceGraphic" in2="bezelMap" scale="14" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          </defs>
+        </svg>
+      )}
+
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => setMode((m) => (m === 'current' ? 'optics' : 'current'))}
+          className="liquid-glass liquid-glass-interactive px-3 py-1.5 rounded-full text-[11.5px] font-medium text-[#F5F5F7] cursor-pointer"
+        >
+          {mode === 'current' ? 'Mode: Current' : 'Mode: Optics'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="liquid-glass liquid-glass-interactive px-3 py-1.5 rounded-full text-[11.5px] font-medium text-[#EAB308] cursor-pointer"
+        >
+          {open ? 'Hide' : `Tune · ${blur}px`}
+        </button>
+      </div>
 
       {open && (
         <div className="liquid-glass w-[240px] rounded-[18px] p-3.5 space-y-3 text-[12px] text-[#E5E5EA]">
