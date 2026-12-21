@@ -269,7 +269,7 @@ function NoteContent({ note, onSelectNote, desktop = false }) {
         className={
           desktop
             ? 'w-full max-w-[720px] mx-auto px-10 lg:px-12 pb-24'
-            : 'w-full max-w-[660px] mx-auto px-5 sm:px-9 pb-[max(6rem,calc(env(safe-area-inset-bottom)+4rem))]'
+            : 'w-full max-w-[660px] mx-auto px-5 sm:px-9 pb-[max(7.25rem,calc(env(safe-area-inset-bottom)+5.5rem))]'
         }
       >
         <h1 className="flex items-start gap-2.5 text-[28px] sm:text-[32px] font-bold tracking-[-0.025em] leading-[1.18] text-[#F5F5F7] mb-5">
@@ -967,6 +967,11 @@ export default function App() {
             <main ref={mobileReaderRef} className="flex-1 overflow-y-auto bg-black">
               <NoteContent note={activeNote} onSelectNote={selectNote} />
             </main>
+
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0 inset-x-0 z-20 h-[max(5.25rem,calc(env(safe-area-inset-bottom)+4.25rem))] edge-fade-bottom-mobile-note"
+            />
           </div>
         ) : (
           <div
