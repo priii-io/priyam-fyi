@@ -170,9 +170,9 @@ export const WORK_NOTES = {
     id: 'earlier',
     folderId: 'work',
     emoji: '🗂️',
-    title: 'earlier (2015-2023)',
-    dateShort: '2015 - 2023',
-    timestamp: '2015 - 2023',
+    title: 'earlier (2016-2023)',
+    dateShort: '2016 - 2023',
+    timestamp: '2016 - 2023',
     preview: '2016-2020 video direction & international screenings, krivi digital, growthschool, du & iiit lucknow.',
     blocks: [
       {

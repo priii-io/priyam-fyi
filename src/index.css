@@ -81,13 +81,6 @@ body,
   transform: scale(0.95);
 }
 
-/* Progressive edge refraction on Chromium desktop (never applied to iOS Safari where url() breaks blur) */
-@supports (backdrop-filter: url(#liquid-glass-refract)) and (not (-webkit-touch-callout: none)) {
-  .liquid-glass-refract {
-    backdrop-filter: url(#liquid-glass-refract) blur(18px) saturate(190%);
-  }
-}
-
 /* Soft edge scrims so text gently dims as it scrolls behind floating glass controls */
 .edge-fade-top-mobile {
   background: linear-gradient(

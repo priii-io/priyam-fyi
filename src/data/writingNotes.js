@@ -249,7 +249,7 @@ export const WRITING_NOTES = {
       {
         type: 'p',
         parts: [
-          { text: 'if a stage 2 reel pops off and sends 30,000 people to your page, and your 3 pinned videos and bio look like a ' },
+          { text: 'a stage 2 reel pops off and sends 30,000 people to your page, and your 3 pinned videos and bio look like a ' },
           { text: 'dead corporate brochure', italic: true },
           { text: ' instead of solid stage 3 and 4 proof.' },
         ],
@@ -335,7 +335,7 @@ export const WRITING_NOTES = {
     dateShort: 'Aug 2026',
     timestamp: 'August 2026 · Updated December 2026',
     preview:
-      'why maximizing reach ≠ maximizing growth, how 100 ideas turned into 6 heroes, and sustaining 160M+ monthly views optimised for conversion.',
+      'why maximizing reach ≠ maximizing growth, how 100 ideas turned into 6 heroes, and scaling to 200M-250M+ monthly views optimized for conversion.',
     blocks: [
       {
         type: 'meta',
@@ -401,7 +401,7 @@ export const WRITING_NOTES = {
         parts: [
           { text: '1/ "india doesn\'t pay" is usually a targeting and intent problem.', bold: true },
           {
-            text: " it's a buzz phrase for folks who haven't understood or optimised their existing channels yet. once i started unlocking intent inside the channels we already had, conversion jumped multifold. india does pay, if you ask the right audience in the right way.",
+            text: " it's a buzz phrase for folks who haven't understood or optimized their existing channels yet. once i started unlocking intent inside the channels we already had, conversion jumped multifold. india does pay, if you ask the right audience in the right way.",
           },
         ],
       },
@@ -433,7 +433,7 @@ export const WRITING_NOTES = {
           { text: '257.3K comments (+312.9%)', bold: true },
           { text: ', and have since crossed ' },
           { text: '1B+ organic views this year (200M-250M+/mo)', bold: true },
-          { text: ', all optimised for conversion rather than vanity reach.' },
+          { text: ', all optimized for conversion rather than vanity reach.' },
         ],
       },
       {

@@ -522,9 +522,9 @@ export default function App() {
   }, [])
 
   const selectNote = useCallback(
-    (noteId, { pushHistory = true } = {}) => {
+    (noteId, { pushHistory = true, animateMobile = true } = {}) => {
       if (!NOTES[noteId]) return
-      setMobileNavDir('forward')
+      if (animateMobile) setMobileNavDir('forward')
       setActiveNoteId(noteId)
       setMobileView('note')
       if (typeof window !== 'undefined') {
@@ -645,7 +645,7 @@ export default function App() {
             ? 0
             : (currentIndex + delta + visibleNoteIds.length) %
               visibleNoteIds.length
-        selectNote(visibleNoteIds[nextIndex], { pushHistory: false })
+        selectNote(visibleNoteIds[nextIndex], { pushHistory: false, animateMobile: false })
       }
     }
 
@@ -668,15 +668,36 @@ export default function App() {
       activeNote.id === DEFAULT_NOTE_ID
         ? `${origin}/`
         : `${origin}/#${activeNote.id}`
+    let copied = false
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(url)
+        copied = true
       }
+    } catch {
+      copied = false
+    }
+    if (!copied && typeof document !== 'undefined') {
+      try {
+        const textarea = document.createElement('textarea')
+        textarea.value = url
+        textarea.setAttribute('readonly', '')
+        textarea.style.position = 'fixed'
+        textarea.style.opacity = '0'
+        textarea.style.pointerEvents = 'none'
+        document.body.appendChild(textarea)
+        textarea.select()
+        textarea.setSelectionRange(0, url.length)
+        copied = document.execCommand('copy')
+        document.body.removeChild(textarea)
+      } catch {
+        copied = false
+      }
+    }
+    if (copied) {
       setCopiedNoteId(activeNote.id)
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
       copyTimerRef.current = setTimeout(() => setCopiedNoteId(null), 1800)
-    } catch {
-      // Fallback silently if clipboard access is blocked
     }
   }, [activeNote.id])
 
@@ -713,33 +734,6 @@ export default function App() {
 
   return (
     <div className="h-[100dvh] w-full bg-black md:bg-[#1C1C1E] text-[#F5F5F7] flex flex-col md:flex-row overflow-hidden">
-      {/* Subtle SVG edge refraction filter for Chromium Liquid Glass progressive enhancement */}
-      <svg
-        aria-hidden="true"
-        width="0"
-        height="0"
-        className="absolute pointer-events-none"
-      >
-        <defs>
-          <filter id="liquid-glass-refract" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.012 0.018"
-              numOctaves="2"
-              seed="7"
-              result="noise"
-            />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="noise"
-              scale="3.2"
-              xChannelSelector="R"
-              yChannelSelector="G"
-            />
-          </filter>
-        </defs>
-      </svg>
-
       {/* DESKTOP & TABLET SIDEBAR (macOS Apple Notes 2-pane layout) */}
       {sidebarOpen && (
         <>
@@ -890,12 +884,12 @@ export default function App() {
         <header className="pointer-events-none absolute top-0 inset-x-0 z-20 edge-fade-top-desktop px-4 pt-3 pb-5 flex items-center justify-between gap-3 select-none">
           <div
             onPointerMove={handleGlassPointerMove}
-            className="pointer-events-auto liquid-glass liquid-glass-refract rounded-full px-2 py-1 flex items-center gap-1.5 text-[12.5px] text-[#AEAEB2] max-w-[68%]"
+            className="pointer-events-auto liquid-glass rounded-full px-2 py-1 flex items-center gap-1.5 text-[12.5px] text-[#AEAEB2] max-w-[68%]"
           >
             <button
               type="button"
               onClick={() => setSidebarOpen((prev) => !prev)}
-              className="inline-flex items-center justify-center p-1.5 rounded-full text-[#AEAEB2] hover:text-[#F5F5F7] hover:bg-white/[0.08] transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center p-1.5 rounded-full text-[#AEAEB2] hover:text-[#F5F5F7] hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EAB308]/70 focus-visible:ring-inset transition-colors cursor-pointer"
               aria-label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
               title={sidebarOpen ? 'Hide sidebar (Cmd+\\)' : 'Show sidebar (Cmd+\\)'}
             >
@@ -914,7 +908,7 @@ export default function App() {
             type="button"
             onClick={copyActiveNoteLink}
             onPointerMove={handleGlassPointerMove}
-            className="pointer-events-auto liquid-glass liquid-glass-refract liquid-glass-interactive rounded-full px-3.5 py-1.5 inline-flex items-center gap-1.5 text-[12px] text-[#E5E5EA] hover:text-white cursor-pointer shrink-0"
+            className="pointer-events-auto liquid-glass liquid-glass-interactive rounded-full px-3.5 py-1.5 inline-flex items-center gap-1.5 text-[12px] text-[#E5E5EA] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EAB308]/70 focus-visible:ring-inset cursor-pointer shrink-0"
             aria-label="Copy link to this note"
           >
             {isCopied ? <CheckIcon /> : <LinkIcon />}
