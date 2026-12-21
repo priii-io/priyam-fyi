@@ -307,6 +307,28 @@ export const WRITING_NOTES = {
           ],
         ],
       },
+      { type: 'h2', text: 'the 10-second cheat sheet' },
+      {
+        type: 'ul',
+        items: [
+          [
+            { text: 'high views, zero installs: ', bold: true },
+            { text: "you're stuck in stage 1. keep the reach, add a bridge to the pain, and pin stage 3 and 4 videos on your profile." },
+          ],
+          [
+            { text: 'comments asking "what app is this?" or "does it work for x?": ', bold: true },
+            { text: "you nailed stage 2, now you're missing stage 4. reply with short proof and demo videos." },
+          ],
+          [
+            { text: 'strong installs from low-view reels: ', bold: true },
+            { text: "that's stage 3 working. don't kill it for low reach, put paid whitelisting behind it." },
+          ],
+          [
+            { text: 'sub-1k views across the board: ', bold: true },
+            { text: "you're leading with stage 4 on cold feeds. pull the product out of seconds 0 to 3." },
+          ],
+        ],
+      },
       {
         type: 'p',
         text: 'so, next time a ugc batch flops, grill your strategist before you fire your growth intern or creator.',
