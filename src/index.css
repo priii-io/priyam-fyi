@@ -30,7 +30,7 @@ body,
   }
 }
 
-/* Liquid Glass surfaces (iOS 26 inspired, Safari & Chromium safe) */
+/* Liquid Glass surfaces (iOS 26/27 inspired, Safari & Chromium safe) */
 .liquid-glass {
   position: relative;
   overflow: hidden;
@@ -67,7 +67,7 @@ body,
 
 .liquid-glass-interactive {
   transition:
-    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
     background-color 160ms ease,
     border-color 160ms ease;
 }
@@ -78,7 +78,7 @@ body,
 }
 
 .liquid-glass-interactive:active {
-  transform: scale(0.95);
+  transform: scale(0.92);
 }
 
 /* Soft edge scrims so text gently dims as it scrolls behind floating glass controls */
@@ -87,25 +87,6 @@ body,
     to bottom,
     rgba(0, 0, 0, 0.86) 0%,
     rgba(0, 0, 0, 0.48) 55%,
-    rgba(0, 0, 0, 0) 100%
-  );
-}
-
-.edge-fade-top-mobile-list {
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.96) 0%,
-    rgba(0, 0, 0, 0.85) 58%,
-    rgba(0, 0, 0, 0.42) 80%,
-    rgba(0, 0, 0, 0) 100%
-  );
-}
-
-.edge-fade-bottom-mobile {
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.94) 0%,
-    rgba(0, 0, 0, 0.62) 55%,
     rgba(0, 0, 0, 0) 100%
   );
 }
@@ -129,7 +110,7 @@ body,
   );
 }
 
-/* Crisp iOS-style list <-> note transitions */
+/* Crisp iOS-style home <-> note transitions */
 @keyframes iosSlideInRight {
   from {
     opacity: 0.65;
@@ -160,13 +141,65 @@ body,
   animation: iosSlideInLeft 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Elastic iOS-style jelly spring morph for mobile floating Liquid Glass search */
+.liquid-glass-spring {
+  transition:
+    width 440ms cubic-bezier(0.32, 1.38, 0.56, 1),
+    transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 220ms ease,
+    box-shadow 280ms ease;
+  transform-origin: right center;
+  will-change: width, transform;
+}
+
+@keyframes liquidJellyOpen {
+  0% {
+    transform: scale3d(0.92, 1.06, 1);
+  }
+  45% {
+    transform: scale3d(1.025, 0.965, 1);
+  }
+  75% {
+    transform: scale3d(0.992, 1.012, 1);
+  }
+  100% {
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+@keyframes liquidJellyClose {
+  0% {
+    transform: scale3d(1.05, 0.94, 1);
+  }
+  50% {
+    transform: scale3d(0.94, 1.06, 1);
+  }
+  80% {
+    transform: scale3d(1.02, 0.985, 1);
+  }
+  100% {
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+.liquid-jelly-open {
+  animation: liquidJellyOpen 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.liquid-jelly-close {
+  animation: liquidJellyClose 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ios-slide-in-right,
-  .ios-slide-in-left {
+  .ios-slide-in-left,
+  .liquid-jelly-open,
+  .liquid-jelly-close {
     animation: none;
   }
 
   .liquid-glass-interactive,
+  .liquid-glass-spring,
   .liquid-glass::before {
     transition: none;
   }

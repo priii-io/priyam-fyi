@@ -6,16 +6,16 @@ const SPOTIFY_PLAYLIST_BASE = 'https://open.spotify.com/playlist'
 
 function parseHashState() {
   if (typeof window === 'undefined') {
-    return { noteId: DEFAULT_NOTE_ID, mobileView: 'note' }
+    return { noteId: DEFAULT_NOTE_ID, mobileView: 'home' }
   }
   const hash = window.location.hash.replace(/^#/, '').trim()
-  if (hash === 'notes') {
-    return { noteId: DEFAULT_NOTE_ID, mobileView: 'list' }
+  if (!hash || hash === 'notes' || hash === DEFAULT_NOTE_ID) {
+    return { noteId: DEFAULT_NOTE_ID, mobileView: 'home' }
   }
-  if (hash && NOTES[hash]) {
+  if (NOTES[hash]) {
     return { noteId: hash, mobileView: 'note' }
   }
-  return { noteId: DEFAULT_NOTE_ID, mobileView: 'note' }
+  return { noteId: DEFAULT_NOTE_ID, mobileView: 'home' }
 }
 
 function handleGlassPointerMove(event) {
@@ -90,11 +90,11 @@ function SearchIcon({ className = 'w-3.5 h-3.5 text-[#8E8E93] shrink-0' }) {
       className={className}
       aria-hidden="true"
     >
-      <circle cx="7" cy="7" r="4.75" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="7" cy="7" r="4.75" stroke="currentColor" strokeWidth="1.6" />
       <path
         d="M10.75 10.75L13.75 13.75"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1.6"
         strokeLinecap="round"
       />
     </svg>
@@ -437,6 +437,8 @@ export default function App() {
   const [activeNoteId, setActiveNoteId] = useState(initialState.noteId)
   const [mobileView, setMobileView] = useState(initialState.mobileView)
   const [mobileNavDir, setMobileNavDir] = useState(null)
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
+  const [mobileSearchTouched, setMobileSearchTouched] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [copiedNoteId, setCopiedNoteId] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(true)
@@ -494,7 +496,9 @@ export default function App() {
 
   const desktopReaderRef = useRef(null)
   const mobileReaderRef = useRef(null)
+  const mobileHomeRef = useRef(null)
   const desktopSearchRef = useRef(null)
+  const mobileSearchRef = useRef(null)
   const copyTimerRef = useRef(null)
 
   useEffect(() => {
@@ -504,6 +508,7 @@ export default function App() {
   }, [])
 
   const activeNote = NOTES[activeNoteId] || NOTES[DEFAULT_NOTE_ID]
+  const homeNote = NOTES[DEFAULT_NOTE_ID]
 
   useEffect(() => {
     if (typeof document === 'undefined') return
@@ -516,6 +521,7 @@ export default function App() {
   const resetScrollTop = useCallback(() => {
     if (desktopReaderRef.current) desktopReaderRef.current.scrollTop = 0
     if (mobileReaderRef.current) mobileReaderRef.current.scrollTop = 0
+    if (mobileHomeRef.current) mobileHomeRef.current.scrollTop = 0
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'instant' })
     }
@@ -524,18 +530,27 @@ export default function App() {
   const selectNote = useCallback(
     (noteId, { pushHistory = true, animateMobile = true } = {}) => {
       if (!NOTES[noteId]) return
-      if (animateMobile) setMobileNavDir('forward')
+      const isHome = noteId === DEFAULT_NOTE_ID
+      if (animateMobile) setMobileNavDir(isHome ? 'back' : 'forward')
       setActiveNoteId(noteId)
-      setMobileView('note')
+      setMobileView(isHome ? 'home' : 'note')
+      setMobileSearchOpen(false)
       if (typeof window !== 'undefined') {
-        const nextUrl =
-          noteId === DEFAULT_NOTE_ID ? window.location.pathname : `#${noteId}`
+        const nextUrl = isHome ? window.location.pathname : `#${noteId}`
         const currentUrl =
           window.location.hash || window.location.pathname
         if (pushHistory && currentUrl !== nextUrl) {
-          window.history.pushState({ noteId, mobileView: 'note' }, '', nextUrl)
+          window.history.pushState(
+            { noteId, mobileView: isHome ? 'home' : 'note' },
+            '',
+            nextUrl,
+          )
         } else {
-          window.history.replaceState({ noteId, mobileView: 'note' }, '', nextUrl)
+          window.history.replaceState(
+            { noteId, mobileView: isHome ? 'home' : 'note' },
+            '',
+            nextUrl,
+          )
         }
       }
       resetScrollTop()
@@ -543,33 +558,50 @@ export default function App() {
     [resetScrollTop],
   )
 
-  const openMobileList = useCallback(() => {
+  const openMobileHome = useCallback(() => {
     setMobileNavDir('back')
-    setMobileView('list')
-    if (typeof window !== 'undefined' && window.location.hash !== '#notes') {
+    setMobileView('home')
+    setActiveNoteId(DEFAULT_NOTE_ID)
+    if (typeof window !== 'undefined' && window.location.hash) {
       window.history.pushState(
-        { noteId: activeNoteId, mobileView: 'list' },
+        { noteId: DEFAULT_NOTE_ID, mobileView: 'home' },
         '',
-        '#notes',
+        window.location.pathname,
       )
     }
-  }, [activeNoteId])
+  }, [])
+
+  const openMobileSearch = useCallback(() => {
+    setMobileSearchTouched(true)
+    setMobileSearchOpen(true)
+    setTimeout(() => mobileSearchRef.current?.focus(), 60)
+  }, [])
+
+  const closeOrClearMobileSearch = useCallback(() => {
+    if (searchQuery) {
+      setSearchQuery('')
+      mobileSearchRef.current?.focus()
+      return
+    }
+    setMobileSearchTouched(true)
+    setMobileSearchOpen(false)
+    mobileSearchRef.current?.blur()
+  }, [searchQuery])
 
   useEffect(() => {
     const syncFromHistory = (event) => {
       if (event?.state?.mobileView) {
-        setMobileNavDir(event.state.mobileView === 'list' ? 'back' : 'forward')
-        setMobileView(event.state.mobileView)
+        const nextView = event.state.mobileView === 'list' ? 'home' : event.state.mobileView
+        setMobileNavDir(nextView === 'home' ? 'back' : 'forward')
+        setMobileView(nextView)
         if (event.state.noteId && NOTES[event.state.noteId]) {
           setActiveNoteId(event.state.noteId)
         }
       } else {
         const parsed = parseHashState()
-        setMobileNavDir(parsed.mobileView === 'list' ? 'back' : 'forward')
+        setMobileNavDir(parsed.mobileView === 'home' ? 'back' : 'forward')
         setMobileView(parsed.mobileView)
-        if (parsed.mobileView === 'note') {
-          setActiveNoteId(parsed.noteId)
-        }
+        setActiveNoteId(parsed.noteId)
       }
       resetScrollTop()
     }
@@ -590,6 +622,11 @@ export default function App() {
         .filter((note) => noteMatchesQuery(note, searchQuery)),
     })).filter((folder) => folder.notes.length > 0)
   }, [searchQuery])
+
+  const mobileHomeFolders = useMemo(
+    () => filteredFolders.filter((folder) => folder.id !== 'pinned'),
+    [filteredFolders],
+  )
 
   const visibleNoteIds = useMemo(() => {
     return filteredFolders.flatMap((folder) => {
@@ -629,6 +666,7 @@ export default function App() {
 
       if (e.key === 'Escape' && isTyping) {
         setSearchQuery('')
+        setMobileSearchOpen(false)
         target.blur()
         return
       }
@@ -660,6 +698,7 @@ export default function App() {
   const activeFolder = FOLDERS.find((f) => f.id === activeNote.folderId)
   const totalNotesCount = ALL_NOTE_IDS.length
   const isCopied = copiedNoteId === activeNote.id
+  const isMobileFiltering = Boolean(searchQuery.trim())
 
   const copyActiveNoteLink = useCallback(async () => {
     if (typeof window === 'undefined') return
@@ -924,7 +963,7 @@ export default function App() {
         </main>
       </div>
 
-      {/* MOBILE VIEW (iOS 26 Apple Notes: OLED black + Liquid Glass floating chrome) */}
+      {/* MOBILE VIEW (Unified Home + Note Reader with Liquid Glass & elastic search) */}
       <div className="flex md:hidden relative flex-col h-full w-full bg-black overflow-hidden">
         {mobileView === 'note' ? (
           <div
@@ -936,8 +975,8 @@ export default function App() {
             <header className="pointer-events-none absolute top-0 inset-x-0 z-20 edge-fade-top-mobile flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-6">
               <button
                 type="button"
-                onClick={openMobileList}
-                aria-label="Back to notes"
+                onClick={openMobileHome}
+                aria-label="Back to home"
                 className="pointer-events-auto liquid-glass liquid-glass-interactive w-[42px] h-[42px] rounded-full inline-flex items-center justify-center text-[#F5F5F7] cursor-pointer"
               >
                 <BackChevron />
@@ -975,95 +1014,167 @@ export default function App() {
           </div>
         ) : (
           <div
-            key="mobile-list"
+            key="mobile-home"
             className={`relative flex flex-col h-full w-full bg-black ${
               mobileNavDir === 'back' ? 'ios-slide-in-left' : ''
             }`}
           >
-            <header className="pointer-events-none absolute top-0 inset-x-0 z-20 edge-fade-top-mobile-list px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8">
-              <div className="flex items-baseline justify-between">
-                <h1 className="text-[32px] font-bold tracking-[-0.025em] text-[#F5F5F7]">
-                  Notes
-                </h1>
-                <span className="text-[13px] text-[#8E8E93]">
-                  {totalNotesCount} Notes
-                </span>
-              </div>
-            </header>
+            <main
+              ref={mobileHomeRef}
+              className="flex-1 overflow-y-auto px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(7rem,calc(env(safe-area-inset-bottom)+5.5rem))] bg-black"
+            >
+              {/* Intro bio block (auto-hides while filtering search so results jump to the top) */}
+              {!isMobileFiltering && (
+                <section className="space-y-4 text-[15.5px] leading-[1.62] text-[#E5E5EA]">
+                  <h1 className="flex items-start gap-2.5 text-[30px] font-bold tracking-[-0.025em] leading-[1.16] text-[#F5F5F7] mb-4">
+                    <span
+                      aria-hidden="true"
+                      className="text-[28px] leading-none mt-[2px] shrink-0"
+                    >
+                      {homeNote.emoji}
+                    </span>
+                    <span>{homeNote.title}</span>
+                  </h1>
 
-            <main className="flex-1 overflow-y-auto px-4 pt-[max(4.75rem,calc(env(safe-area-inset-top)+4.25rem))] pb-[max(6.75rem,calc(env(safe-area-inset-bottom)+5.5rem))] space-y-6 bg-black">
-              {filteredFolders.length === 0 ? (
-                <p className="text-[14px] text-[#8E8E93] text-center py-12">
-                  No matching notes.
-                </p>
-              ) : (
-                filteredFolders.map((folder) => (
-                  <section key={folder.id} className="space-y-2.5">
-                    <h2 className="px-1.5 text-[19px] font-bold tracking-[-0.015em] text-[#F5F5F7]">
-                      {folder.label}
-                    </h2>
+                  <p>
+                    <InlineParts
+                      parts={homeNote.blocks[0].parts}
+                      onSelectNote={selectNote}
+                    />
+                  </p>
 
-                    <div className="rounded-[22px] bg-[#1C1C1E] overflow-hidden">
-                      {folder.notes.map((note, idx) => {
-                        const isSelected = note.id === activeNote.id
-                        const hasDivider = idx < folder.notes.length - 1
-                        return (
-                          <div key={note.id}>
-                            <button
-                              type="button"
-                              onClick={() => selectNote(note.id)}
-                              className={`w-full text-left px-4 py-3.5 active:bg-white/[0.08] transition-colors cursor-pointer ${
-                                isSelected ? 'bg-[#EAB308]/12' : ''
-                              }`}
-                            >
-                              <div className="flex items-center gap-2 text-[16px] font-semibold text-[#F5F5F7]">
-                                <span aria-hidden="true" className="text-[15px] shrink-0">
-                                  {note.emoji}
-                                </span>
-                                <span className="truncate">{note.title}</span>
-                              </div>
-                              <div className="flex items-center gap-2 mt-0.5 text-[14px] text-[#98989D] truncate">
-                                <span className="shrink-0">{note.dateShort}</span>
-                                <span className="truncate text-[#8E8E93]">
-                                  {note.preview}
-                                </span>
-                              </div>
-                            </button>
-                            {hasDivider && (
-                              <div
-                                aria-hidden="true"
-                                className="ml-4 h-px bg-white/[0.08]"
-                              />
-                            )}
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </section>
-                ))
+                  <p>
+                    <InlineParts
+                      parts={homeNote.blocks[1].parts}
+                      onSelectNote={selectNote}
+                    />
+                  </p>
+
+                  <p className="pt-1 text-[#D1D1D6]">
+                    {homeNote.blocks[5].text}
+                  </p>
+
+                  <p className="pt-0.5">
+                    <InlineParts
+                      parts={homeNote.blocks[6].parts}
+                      onSelectNote={selectNote}
+                    />
+                  </p>
+
+                  <div
+                    aria-hidden="true"
+                    className="pt-4 pb-1"
+                  >
+                    <div className="h-px w-full bg-white/[0.1]" />
+                  </div>
+                </section>
               )}
+
+              {/* Apple Notes Folder Cards (Writing, Work, Off the Clock) */}
+              <div className={isMobileFiltering ? 'space-y-6 pt-2' : 'space-y-6 pt-3'}>
+                {mobileHomeFolders.length === 0 ? (
+                  <p className="text-[14px] text-[#8E8E93] text-center py-12">
+                    No matching notes.
+                  </p>
+                ) : (
+                  mobileHomeFolders.map((folder) => (
+                    <section key={folder.id} className="space-y-2.5">
+                      <h2 className="px-1 text-[19px] font-bold tracking-[-0.015em] text-[#F5F5F7]">
+                        {folder.label}
+                      </h2>
+
+                      <div className="rounded-[22px] bg-[#1C1C1E] overflow-hidden">
+                        {folder.notes.map((note, idx) => {
+                          const hasDivider = idx < folder.notes.length - 1
+                          return (
+                            <div key={note.id}>
+                              <button
+                                type="button"
+                                onClick={() => selectNote(note.id)}
+                                className="w-full text-left px-4 py-3.5 active:bg-white/[0.08] transition-colors cursor-pointer"
+                              >
+                                <div className="flex items-center gap-2 text-[16px] font-semibold text-[#F5F5F7]">
+                                  <span
+                                    aria-hidden="true"
+                                    className="text-[15px] shrink-0"
+                                  >
+                                    {note.emoji}
+                                  </span>
+                                  <span className="truncate">{note.title}</span>
+                                </div>
+                                <div className="flex items-center gap-2 mt-0.5 text-[14px] text-[#98989D] truncate">
+                                  <span className="shrink-0">{note.dateShort}</span>
+                                  <span className="truncate text-[#8E8E93]">
+                                    {note.preview}
+                                  </span>
+                                </div>
+                              </button>
+                              {hasDivider && (
+                                <div
+                                  aria-hidden="true"
+                                  className="ml-4 h-px bg-white/[0.08]"
+                                />
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </section>
+                  ))
+                )}
+              </div>
             </main>
 
-            {/* Bottom-pinned floating Liquid Glass Search pill (iOS 26 Notes) */}
-            <div className="pointer-events-none absolute bottom-0 inset-x-0 z-20 edge-fade-bottom-mobile pt-7 pb-[max(0.95rem,calc(env(safe-area-inset-bottom)+0.4rem))] px-4">
-              <div className="pointer-events-auto liquid-glass rounded-full h-[46px] px-4 flex items-center gap-2.5 focus-within:border-[#EAB308]/55 transition-colors">
-                <SearchIcon className="w-4 h-4 text-[#AEAEB2] shrink-0" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search"
-                  aria-label="Search notes"
-                  className="w-full bg-transparent text-[16px] text-[#F5F5F7] placeholder-[#8E8E93] focus:outline-none"
-                />
-                {searchQuery && (
+            {/* Smooth bottom gradient fade above Safari's bar */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0 inset-x-0 z-10 h-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))] edge-fade-bottom-mobile-note"
+            />
+
+            {/* Bottom-right Elastic Jelly Liquid Glass Search (Circle -> Full-Width Pill) */}
+            <div className="pointer-events-none absolute bottom-0 inset-x-0 z-20 px-4 pb-[max(0.95rem,calc(env(safe-area-inset-bottom)+0.45rem))] flex justify-end">
+              <div
+                className={`pointer-events-auto liquid-glass liquid-glass-spring h-[48px] rounded-full flex items-center ${
+                  mobileSearchOpen
+                    ? 'w-full px-4 gap-2.5 border-white/[0.22]'
+                    : 'w-[48px] justify-center liquid-glass-interactive'
+                } ${
+                  mobileSearchTouched
+                    ? mobileSearchOpen
+                      ? 'liquid-jelly-open'
+                      : 'liquid-jelly-close'
+                    : ''
+                }`}
+              >
+                {mobileSearchOpen ? (
+                  <>
+                    <SearchIcon className="w-4 h-4 text-[#D1D1D6] shrink-0" />
+                    <input
+                      ref={mobileSearchRef}
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search notes..."
+                      aria-label="Search notes"
+                      className="w-full bg-transparent text-[16px] text-[#F5F5F7] placeholder-[#8E8E93] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={closeOrClearMobileSearch}
+                      aria-label={searchQuery ? 'Clear search' : 'Close search'}
+                      className="w-7 h-7 rounded-full inline-flex items-center justify-center text-[13px] text-[#AEAEB2] active:text-white active:bg-white/[0.1] shrink-0 cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  </>
+                ) : (
                   <button
                     type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="text-[13px] text-[#AEAEB2] active:text-white px-1 cursor-pointer"
-                    aria-label="Clear search"
+                    onClick={openMobileSearch}
+                    aria-label="Search notes"
+                    className="w-full h-full inline-flex items-center justify-center text-[#F5F5F7] cursor-pointer"
                   >
-                    ✕
+                    <SearchIcon className="w-[18px] h-[18px] text-[#F5F5F7]" />
                   </button>
                 )}
               </div>
