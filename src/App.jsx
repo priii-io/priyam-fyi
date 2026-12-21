@@ -232,6 +232,19 @@ function NoteContent({ note, onSelectNote, desktop = false }) {
             : 'w-full max-w-[660px] mx-auto px-5 sm:px-9 pb-[max(6rem,calc(env(safe-area-inset-bottom)+4rem))]'
         }
       >
+        <h1 className="flex items-center gap-2.5 text-[28px] sm:text-[32px] font-bold tracking-[-0.025em] leading-[1.18] text-[#F5F5F7] mb-5">
+          <span aria-hidden="true" className="text-[26px] sm:text-[30px] leading-none">
+            {note.emoji}
+          </span>
+          <span>{note.title}</span>
+        </h1>
+
+        {note.blocks[0]?.type === 'meta' && (
+          <p className="text-[13.5px] text-[#98989D] -mt-2 mb-5">
+            <InlineParts parts={note.blocks[0].parts} onSelectNote={onSelectNote} />
+          </p>
+        )}
+
         {note.coverImage && (
           <figure className="mb-6">
             <img
@@ -242,15 +255,12 @@ function NoteContent({ note, onSelectNote, desktop = false }) {
           </figure>
         )}
 
-        <h1 className="flex items-center gap-2.5 text-[28px] sm:text-[32px] font-bold tracking-[-0.025em] leading-[1.18] text-[#F5F5F7] mb-5">
-          <span aria-hidden="true" className="text-[26px] sm:text-[30px] leading-none">
-            {note.emoji}
-          </span>
-          <span>{note.title}</span>
-        </h1>
-
         <div className="space-y-4 text-[15.5px] sm:text-[16px] leading-[1.62] text-[#E5E5EA]">
           {note.blocks.map((block, idx) => {
+            if (idx === 0 && block.type === 'meta') {
+              return null
+            }
+
             if (block.type === 'meta') {
               return (
                 <p key={idx} className="text-[13.5px] text-[#98989D] -mt-2 mb-5">
