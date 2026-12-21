@@ -432,6 +432,122 @@ const SIDEBAR_MIN_WIDTH = 220
 const SIDEBAR_MAX_WIDTH = 420
 const SIDEBAR_STORAGE_KEY = 'priyam_fyi_sidebar_width'
 
+function LiquidGlassTuner() {
+  const [open, setOpen] = useState(false)
+  const [blur, setBlur] = useState(8)
+  const [tint, setTint] = useState(0.26)
+  const [sat, setSat] = useState(200)
+  const [rim, setRim] = useState(0.26)
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.style.setProperty('--lg-blur', `${blur}px`)
+    root.style.setProperty('--lg-tint', String(tint))
+    root.style.setProperty('--lg-sat', `${sat}%`)
+    root.style.setProperty('--lg-rim', String(rim))
+  }, [blur, tint, sat, rim])
+
+  return (
+    <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] right-4 md:top-auto md:bottom-4 md:right-4 z-50 flex flex-col items-end gap-2">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="liquid-glass liquid-glass-interactive px-3 py-1.5 rounded-full text-[11.5px] font-medium text-[#EAB308] cursor-pointer"
+      >
+        {open ? 'Hide Glass' : `Glass · ${blur}px`}
+      </button>
+
+      {open && (
+        <div className="liquid-glass w-[240px] rounded-[18px] p-3.5 space-y-3 text-[12px] text-[#E5E5EA]">
+          <div className="flex items-center justify-between">
+            <span className="font-semibold text-white">Liquid Glass Tuner</span>
+            <button
+              type="button"
+              onClick={() => {
+                setBlur(8)
+                setTint(0.26)
+                setSat(200)
+                setRim(0.26)
+              }}
+              className="text-[11px] text-[#EAB308] cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
+          <label className="block space-y-1">
+            <div className="flex justify-between text-[#AEAEB2]">
+              <span>Blur</span>
+              <span className="text-white font-mono">{blur}px</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="24"
+              step="1"
+              value={blur}
+              onChange={(e) => setBlur(Number(e.target.value))}
+              className="w-full accent-[#EAB308]"
+            />
+          </label>
+
+          <label className="block space-y-1">
+            <div className="flex justify-between text-[#AEAEB2]">
+              <span>Tint</span>
+              <span className="text-white font-mono">{tint.toFixed(2)}</span>
+            </div>
+            <input
+              type="range"
+              min="0.05"
+              max="0.65"
+              step="0.01"
+              value={tint}
+              onChange={(e) => setTint(Number(e.target.value))}
+              className="w-full accent-[#EAB308]"
+            />
+          </label>
+
+          <label className="block space-y-1">
+            <div className="flex justify-between text-[#AEAEB2]">
+              <span>Saturation</span>
+              <span className="text-white font-mono">{sat}%</span>
+            </div>
+            <input
+              type="range"
+              min="100"
+              max="260"
+              step="10"
+              value={sat}
+              onChange={(e) => setSat(Number(e.target.value))}
+              className="w-full accent-[#EAB308]"
+            />
+          </label>
+
+          <label className="block space-y-1">
+            <div className="flex justify-between text-[#AEAEB2]">
+              <span>Rim</span>
+              <span className="text-white font-mono">{rim.toFixed(2)}</span>
+            </div>
+            <input
+              type="range"
+              min="0.08"
+              max="0.45"
+              step="0.01"
+              value={rim}
+              onChange={(e) => setRim(Number(e.target.value))}
+              className="w-full accent-[#EAB308]"
+            />
+          </label>
+
+          <p className="text-[10.5px] text-[#8E8E93] font-mono pt-1 border-t border-white/[0.08]">
+            blur:{blur}px · tint:{tint.toFixed(2)} · sat:{sat}% · rim:{rim.toFixed(2)}
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function App() {
   const initialState = useMemo(() => parseHashState(), [])
   const [activeNoteId, setActiveNoteId] = useState(initialState.noteId)
@@ -1021,7 +1137,7 @@ export default function App() {
           >
             <main
               ref={mobileHomeRef}
-              className="flex-1 overflow-y-auto px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(7rem,calc(env(safe-area-inset-bottom)+5.5rem))] bg-black"
+              className="flex-1 overflow-y-auto px-5 pt-[max(2.6rem,calc(env(safe-area-inset-top)+1.5rem))] pb-[max(7rem,calc(env(safe-area-inset-bottom)+5.5rem))] bg-black"
             >
               {/* Intro bio block (auto-hides while filtering search so results jump to the top) */}
               {!isMobileFiltering && (
@@ -1063,7 +1179,7 @@ export default function App() {
 
                   <div
                     aria-hidden="true"
-                    className="pt-4 pb-1"
+                    className="pt-1"
                   >
                     <div className="h-px w-full bg-white/[0.1]" />
                   </div>
@@ -1071,7 +1187,7 @@ export default function App() {
               )}
 
               {/* Apple Notes Folder Cards (Writing, Work, Off the Clock) */}
-              <div className={isMobileFiltering ? 'space-y-6 pt-2' : 'space-y-6 pt-3'}>
+              <div className={isMobileFiltering ? 'space-y-6 pt-2' : 'space-y-6 pt-4'}>
                 {mobileHomeFolders.length === 0 ? (
                   <p className="text-[14px] text-[#8E8E93] text-center py-12">
                     No matching notes.
@@ -1182,6 +1298,7 @@ export default function App() {
           </div>
         )}
       </div>
+      {import.meta.env.DEV && <LiquidGlassTuner />}
     </div>
   )
 }
