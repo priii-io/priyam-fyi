@@ -438,8 +438,8 @@ export default function App() {
   const [mobileView, setMobileView] = useState(initialState.mobileView)
   const [mobileNavDir, setMobileNavDir] = useState(null)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
-  const [mobileSearchTouched, setMobileSearchTouched] = useState(false)
-  const [shareMorphTouched, setShareMorphTouched] = useState(false)
+  const [mobileSearchAnim, setMobileSearchAnim] = useState(null)
+  const [shareMorphAnim, setShareMorphAnim] = useState(null)
   const [noteChromeCompact, setNoteChromeCompact] = useState(false)
   const [homeSearchCompact, setHomeSearchCompact] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -503,7 +503,6 @@ export default function App() {
   const homeScrollTopRef = useRef(0)
   const noteLastScrollTopRef = useRef(0)
   const homeLastScrollTopRef = useRef(0)
-  const homeScrollIdleTimerRef = useRef(null)
   const desktopSearchRef = useRef(null)
   const mobileSearchRef = useRef(null)
   const copyTimerRef = useRef(null)
@@ -511,7 +510,6 @@ export default function App() {
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
-      if (homeScrollIdleTimerRef.current) clearTimeout(homeScrollIdleTimerRef.current)
     }
   }, [])
 
@@ -541,39 +539,44 @@ export default function App() {
   }, [])
 
   const handleMobileNoteScroll = useCallback((event) => {
-    const top = event.currentTarget.scrollTop
-    const delta = top - noteLastScrollTopRef.current
-    noteLastScrollTopRef.current = top
-    if (top <= 56) {
+    const el = event.currentTarget
+    const top = el.scrollTop
+    const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight)
+    const clampedTop = Math.min(maxScroll, Math.max(0, top))
+    const delta = clampedTop - noteLastScrollTopRef.current
+    noteLastScrollTopRef.current = clampedTop
+
+    if (top < 0 || top > maxScroll) return
+
+    if (clampedTop <= 56) {
       setNoteChromeCompact(false)
     } else if (delta > 6) {
       setNoteChromeCompact(true)
-    } else if (delta < -6) {
+    } else if (delta < -10 && clampedTop < maxScroll - 24) {
       setNoteChromeCompact(false)
     }
   }, [])
 
   const handleMobileHomeScroll = useCallback(
     (event) => {
-      const top = event.currentTarget.scrollTop
-      homeScrollTopRef.current = top
-      const delta = top - homeLastScrollTopRef.current
-      homeLastScrollTopRef.current = top
+      const el = event.currentTarget
+      const top = el.scrollTop
+      const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight)
+      const clampedTop = Math.min(maxScroll, Math.max(0, top))
+      homeScrollTopRef.current = clampedTop
+      const delta = clampedTop - homeLastScrollTopRef.current
+      homeLastScrollTopRef.current = clampedTop
 
       if (mobileSearchOpen) return
+      if (top < 0 || top > maxScroll) return
 
-      if (top <= 48 || delta < -6) {
+      if (clampedTop <= 48) {
         setHomeSearchCompact(false)
       } else if (delta > 8) {
         setHomeSearchCompact(true)
-      }
-
-      if (homeScrollIdleTimerRef.current) {
-        clearTimeout(homeScrollIdleTimerRef.current)
-      }
-      homeScrollIdleTimerRef.current = setTimeout(() => {
+      } else if (delta < -10 && clampedTop < maxScroll - 24) {
         setHomeSearchCompact(false)
-      }, 360)
+      }
     },
     [mobileSearchOpen],
   )
@@ -585,12 +588,14 @@ export default function App() {
       if (!isHome && mobileHomeRef.current) {
         homeScrollTopRef.current = mobileHomeRef.current.scrollTop
       }
+      mobileSearchRef.current?.blur()
       if (animateMobile) setMobileNavDir(isHome ? 'back' : 'forward')
       setActiveNoteId(noteId)
       setMobileView(isHome ? 'home' : 'note')
       setMobileSearchOpen(false)
+      setMobileSearchAnim(null)
       setHomeSearchCompact(false)
-      setShareMorphTouched(false)
+      setShareMorphAnim(null)
       if (typeof window !== 'undefined') {
         const nextUrl = isHome ? window.location.pathname : `#${noteId}`
         const currentUrl =
@@ -622,6 +627,7 @@ export default function App() {
     setMobileNavDir('back')
     setMobileView('home')
     setActiveNoteId(DEFAULT_NOTE_ID)
+    setMobileSearchAnim(null)
     setHomeSearchCompact(false)
     if (typeof window !== 'undefined' && window.location.hash) {
       window.history.pushState(
@@ -633,8 +639,8 @@ export default function App() {
   }, [])
 
   const openMobileSearch = useCallback(() => {
-    setMobileSearchTouched(true)
     setHomeSearchCompact(false)
+    setMobileSearchAnim('open')
     setMobileSearchOpen(true)
     setTimeout(() => mobileSearchRef.current?.focus(), 70)
   }, [])
@@ -645,7 +651,7 @@ export default function App() {
       mobileSearchRef.current?.focus()
       return
     }
-    setMobileSearchTouched(true)
+    setMobileSearchAnim('close')
     setMobileSearchOpen(false)
     mobileSearchRef.current?.blur()
   }, [searchQuery])
@@ -803,11 +809,14 @@ export default function App() {
       }
     }
     if (copied) {
-      setShareMorphTouched(true)
+      setShareMorphAnim('open')
       setNoteChromeCompact(false)
       setCopiedNoteId(activeNote.id)
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
-      copyTimerRef.current = setTimeout(() => setCopiedNoteId(null), 1800)
+      copyTimerRef.current = setTimeout(() => {
+        setShareMorphAnim('close')
+        setCopiedNoteId(null)
+      }, 1800)
     }
   }, [activeNote.id])
 
@@ -1039,6 +1048,11 @@ export default function App() {
         {/* MOBILE HOME LAYER (always mounted so scrollTop survives Safari swipe-back) */}
         <div
           aria-hidden={mobileView === 'note'}
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget && mobileNavDir === 'back') {
+              setMobileNavDir(null)
+            }
+          }}
           className={`absolute inset-0 flex flex-col h-full w-full bg-black ${
             mobileView === 'note'
               ? 'pointer-events-none invisible'
@@ -1047,6 +1061,10 @@ export default function App() {
                 : ''
           }`}
         >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[max(3.25rem,calc(env(safe-area-inset-top)+1.5rem))] edge-fade-top-mobile"
+          />
           <main
             ref={mobileHomeRef}
             onScroll={handleMobileHomeScroll}
@@ -1155,53 +1173,64 @@ export default function App() {
           />
 
           {/* Bottom-right Elastic Jelly Liquid Glass Search (Circle -> Full-Width Pill) */}
-          <div className="pointer-events-none absolute bottom-0 inset-x-0 z-20 px-4 pb-[max(0.85rem,calc(env(safe-area-inset-bottom)+0.35rem))] flex justify-end">
+          <div className="pointer-events-none absolute bottom-0 inset-x-0 z-20 px-4 pb-[max(0.85rem,calc(env(safe-area-inset-bottom)+0.35rem))]">
             <div
-              className={`pointer-events-auto liquid-glass liquid-glass-spring h-[48px] rounded-full flex items-center ${
-                mobileSearchOpen
-                  ? 'w-full px-4 gap-2.5 border-white/[0.22]'
-                  : `w-[48px] justify-center liquid-glass-interactive ${
-                      homeSearchCompact ? 'scale-[0.88] translate-y-[2px] opacity-80' : ''
-                    }`
-              } ${
-                mobileSearchTouched
-                  ? mobileSearchOpen
-                    ? 'liquid-jelly-open'
-                    : 'liquid-jelly-close'
-                  : ''
+              className={`w-full flex justify-end origin-bottom-right liquid-chrome-breath ${
+                !mobileSearchOpen && homeSearchCompact
+                  ? 'scale-[0.88] translate-y-[2px] opacity-80'
+                  : 'scale-100 translate-y-0 opacity-100'
               }`}
             >
-              {mobileSearchOpen ? (
-                <>
-                  <SearchIcon className="w-4 h-4 text-[#D1D1D6] shrink-0" />
-                  <input
-                    ref={mobileSearchRef}
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search notes..."
-                    aria-label="Search notes"
-                    className="w-full bg-transparent text-[16px] text-[#F5F5F7] placeholder-[#8E8E93] focus:outline-none transition-opacity duration-200"
-                  />
+              <div
+                onAnimationEnd={(e) => {
+                  if (e.target === e.currentTarget) setMobileSearchAnim(null)
+                }}
+                className={`pointer-events-auto liquid-glass h-[48px] rounded-full flex items-center ${
+                  mobileView === 'home' ? 'liquid-glass-spring' : ''
+                } ${
+                  mobileSearchOpen
+                    ? 'w-full px-4 gap-2.5 border-white/[0.22]'
+                    : 'w-[48px] justify-center liquid-glass-interactive'
+                } ${
+                  mobileSearchAnim === 'open'
+                    ? 'liquid-jelly-open'
+                    : mobileSearchAnim === 'close'
+                      ? 'liquid-jelly-close'
+                      : ''
+                }`}
+              >
+                {mobileSearchOpen ? (
+                  <>
+                    <SearchIcon className="w-4 h-4 text-[#D1D1D6] shrink-0" />
+                    <input
+                      ref={mobileSearchRef}
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search notes..."
+                      aria-label="Search notes"
+                      className="w-full bg-transparent text-[16px] text-[#F5F5F7] placeholder-[#8E8E93] focus:outline-none transition-opacity duration-200"
+                    />
+                    <button
+                      type="button"
+                      onClick={closeOrClearMobileSearch}
+                      aria-label={searchQuery ? 'Clear search' : 'Close search'}
+                      className="w-7 h-7 rounded-full inline-flex items-center justify-center text-[13px] text-[#AEAEB2] active:text-white active:bg-white/[0.1] shrink-0 cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  </>
+                ) : (
                   <button
                     type="button"
-                    onClick={closeOrClearMobileSearch}
-                    aria-label={searchQuery ? 'Clear search' : 'Close search'}
-                    className="w-7 h-7 rounded-full inline-flex items-center justify-center text-[13px] text-[#AEAEB2] active:text-white active:bg-white/[0.1] shrink-0 cursor-pointer"
+                    onClick={openMobileSearch}
+                    aria-label="Search notes"
+                    className="w-full h-full inline-flex items-center justify-center text-[#F5F5F7] cursor-pointer"
                   >
-                    ✕
+                    <SearchIcon className="w-[18px] h-[18px] text-[#F5F5F7] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
                   </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={openMobileSearch}
-                  aria-label="Search notes"
-                  className="w-full h-full inline-flex items-center justify-center text-[#F5F5F7] cursor-pointer"
-                >
-                  <SearchIcon className="w-[18px] h-[18px] text-[#F5F5F7] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
-                </button>
-              )}
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -1210,6 +1239,11 @@ export default function App() {
         {mobileView === 'note' && (
           <div
             key={`note-${activeNote.id}`}
+            onAnimationEnd={(e) => {
+              if (e.target === e.currentTarget && mobileNavDir === 'forward') {
+                setMobileNavDir(null)
+              }
+            }}
             className={`absolute inset-0 z-10 flex flex-col h-full w-full bg-black ${
               mobileNavDir === 'forward' ? 'ios-slide-in-right' : ''
             }`}
@@ -1240,15 +1274,18 @@ export default function App() {
                 <button
                   type="button"
                   onClick={copyActiveNoteLink}
+                  onAnimationEnd={(e) => {
+                    if (e.target === e.currentTarget) setShareMorphAnim(null)
+                  }}
                   aria-label="Copy link to this note"
                   className={`pointer-events-auto liquid-glass liquid-glass-spring liquid-glass-interactive h-[42px] rounded-full inline-flex items-center justify-center whitespace-nowrap text-[#F5F5F7] cursor-pointer ${
                     isCopied ? 'w-[98px] px-3 gap-1.5 border-white/[0.22]' : 'w-[42px]'
                   } ${
-                    shareMorphTouched
-                      ? isCopied
-                        ? 'liquid-jelly-open'
-                        : 'liquid-jelly-close'
-                      : ''
+                    shareMorphAnim === 'open'
+                      ? 'liquid-jelly-open'
+                      : shareMorphAnim === 'close'
+                        ? 'liquid-jelly-close'
+                        : ''
                   }`}
                 >
                   {isCopied ? (

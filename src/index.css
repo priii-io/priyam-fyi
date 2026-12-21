@@ -100,7 +100,6 @@ body,
   transition:
     transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1),
     opacity 260ms ease;
-  will-change: transform, opacity;
 }
 
 /* Soft edge scrims so text gently dims as it scrolls behind floating glass controls */
@@ -156,11 +155,11 @@ body,
 }
 
 .ios-slide-in-right {
-  animation: iosSlideInRight 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: iosSlideInRight 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .ios-slide-in-left {
-  animation: iosSlideInLeft 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: iosSlideInLeft 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* Elastic iOS-style jelly spring morph for Share <-> Copied and Search circle <-> pill */
@@ -172,7 +171,6 @@ body,
     border-color 220ms ease,
     box-shadow 280ms ease;
   transform-origin: right center;
-  will-change: width, transform;
 }
 
 @keyframes liquidJellyOpen {
@@ -206,11 +204,11 @@ body,
 }
 
 .liquid-jelly-open {
-  animation: liquidJellyOpen 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: liquidJellyOpen 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .liquid-jelly-close {
-  animation: liquidJellyClose 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: liquidJellyClose 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
