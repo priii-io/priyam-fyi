@@ -251,6 +251,19 @@ export const WRITING_NOTES = {
       },
       {
         type: 'p',
+        parts: [
+          { text: 'and this is ' },
+          { text: 'exactly', italic: true },
+          { text: ' how it looks like:' },
+        ],
+      },
+      {
+        type: 'image',
+        src: `${IMG_BASE}/09-horse-drawing.jpg`,
+        alt: 'Unfinished horse drawing meme showing a polished start and broken finish',
+      },
+      {
+        type: 'p',
         text: 'or they search your app on the app store and immediately get slapped with a cold paywall that has zero connection to the pain from the reel they just watched.',
       },
 
