@@ -2,10 +2,10 @@
 
 :root {
   color-scheme: dark;
-  --lg-blur: 8px;
-  --lg-tint: 0.26;
+  --lg-blur: 5px;
+  --lg-tint: 0.25;
   --lg-sat: 200%;
-  --lg-rim: 0.26;
+  --lg-rim: 0.10;
 }
 
 * {
@@ -54,33 +54,6 @@ body,
     0 2px 8px rgba(0, 0, 0, 0.28);
 }
 
-
-/* Mode B: Optical Liquid Glass (ultra-clear low-blur + multi-angle specular rim + Chromium bezel refraction) */
-[data-glass-mode="optics"] .liquid-glass {
-  background: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(24, 24, 28, 0.16) 42%,
-    rgba(14, 14, 18, 0.24) 78%,
-    rgba(255, 255, 255, 0.08) 100%
-  );
-  -webkit-backdrop-filter: blur(4px) saturate(225%) contrast(1.06) brightness(1.08);
-  backdrop-filter: blur(4px) saturate(225%) contrast(1.06) brightness(1.08);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.44),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.14),
-    inset 1px 0 1px rgba(255, 255, 255, 0.16),
-    inset -1px 0 1px rgba(255, 255, 255, 0.16),
-    0 12px 32px rgba(0, 0, 0, 0.5),
-    0 2px 10px rgba(0, 0, 0, 0.3);
-}
-
-@supports (backdrop-filter: url(#liquid-bezel-refract)) and (not (-webkit-touch-callout: none)) {
-  [data-glass-mode="optics"] .liquid-glass {
-    backdrop-filter: url(#liquid-bezel-refract) blur(3px) saturate(225%) contrast(1.06) brightness(1.08);
-  }
-}
 
 /* Specular rim & cursor-reactive sheen */
 .liquid-glass::before {
