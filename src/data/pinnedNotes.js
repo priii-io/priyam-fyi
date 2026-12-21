@@ -1,5 +1,3 @@
-const PORTFOLIO_URL = 'https://priyamtahabilder.in'
-
 export const PINNED_NOTES = {
   'start-here': {
     id: 'start-here',
@@ -63,7 +61,7 @@ export const PINNED_NOTES = {
     title: 'find me',
     dateShort: 'Dec 14, 2026',
     timestamp: 'December 14, 2026 at 10:25 AM',
-    preview: 'x, linkedin, instagram, email, calendar, and the interactive site.',
+    preview: 'x, linkedin, instagram, email, and calendar.',
     blocks: [
       {
         type: 'p',
@@ -91,10 +89,6 @@ export const PINNED_NOTES = {
           [
             { text: 'book 30m', href: 'https://calendar.app.google/uVhDQb1eS27WYugL8' },
             { text: ' - skip the scheduling ping-pong and grab a slot' },
-          ],
-          [
-            { text: 'priyamtahabilder.in', href: PORTFOLIO_URL },
-            { text: ' - the interactive portfolio with a working cassette deck' },
           ],
         ],
       },

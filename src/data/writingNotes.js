@@ -313,12 +313,137 @@ export const WRITING_NOTES = {
             text: 'if you want the sequel on why all this reach still dies without the right product and paywall, read my piece on reach vs growth next: ',
           },
           {
-            text: 'reach ≠ growth ↗',
-            portfolioHash: 'blog/consumer-distribution-india',
+            text: 'reach ≠ growth',
+            noteId: 'reach-vs-growth',
           },
         ],
       },
 
+    ],
+  },
+
+  'reach-vs-growth': {
+    id: 'reach-vs-growth',
+    folderId: 'writing',
+    emoji: '📈',
+    title: '< ₹10L to ₹1.2Cr+/mo in india: why reach ≠ growth',
+    dateShort: 'Aug 2026',
+    timestamp: 'August 2026 · Updated December 2026',
+    preview:
+      'why maximizing reach ≠ maximizing growth, how 100 ideas turned into 6 heroes, and sustaining 160M+ monthly views optimised for conversion.',
+    blocks: [
+      {
+        type: 'meta',
+        parts: [
+          { text: 'growth · stimuler · ' },
+          {
+            text: 'originally posted on linkedin ↗',
+            href: 'https://lnkd.in/p/gEFQ6GQV',
+          },
+        ],
+      },
+      {
+        type: 'p',
+        text: 'in august 2026, we grew to ₹1.2Cr+/mo from less than ₹10L in february 2026. and that too in india. >10x february, ~5x may.',
+      },
+      {
+        type: 'p',
+        text: 'over june and july, i shifted focus away from simply chasing reach and toward building an organic funnel that gets progressively more efficient.',
+      },
+      {
+        type: 'p',
+        text: "a lot of folks confuse scaling reach with scaling company growth, but there's a real distinction there. scaling reach definitely gives you more installs, more sign-ups, and more users, but do they actually translate to revenue?",
+      },
+      {
+        type: 'p',
+        parts: [
+          { text: 'maximizing reach is not equal to maximizing growth.', bold: true },
+          {
+            text: " the mentality has to shift there. the audience you unlock through heightened reach actually has to overlap with your product's ICP. are the new people showing up finding real value, or are they just dropping in off a viral hook?",
+          },
+        ],
+      },
+      {
+        type: 'p',
+        text: "if they aren't finding value, then sorry, that reach was worthless and a waste of resources.",
+      },
+      {
+        type: 'p',
+        text: 'seeing reach and conversion scale together at stimuler validated 10 years of content instincts for me. leading the project and watching that curve bend from the inside has been wild.',
+      },
+      {
+        type: 'image',
+        src: '/blogs/reach-vs-growth/growth-cash-revenue-india.png',
+        alt: 'India monthly cash revenue (Feb 2026 - Aug 2026)',
+        caption: 'india monthly cash revenue (feb 2026 - aug 2026)',
+      },
+      { type: 'h2', text: 'what we unlocked purely on the organic side since may' },
+      {
+        type: 'ul',
+        items: [
+          [
+            { text: '~3.5x organic revenue', bold: true },
+            { text: ', including august hitting +80% MoM vs july' },
+          ],
+          [{ text: '~2.6x organic conversion rate', bold: true }],
+          [{ text: '~2.5x 7-day average ARPU', bold: true }],
+          [{ text: '~80% rise in renewals', bold: true }],
+        ],
+      },
+      { type: 'h2', text: 'three beliefs that mattered the most' },
+      {
+        type: 'p',
+        parts: [
+          { text: '1/ "india doesn\'t pay" is usually a targeting and intent problem.', bold: true },
+          {
+            text: " it's a buzz phrase for folks who haven't understood or optimised their existing channels yet. once i started unlocking intent inside the channels we already had, conversion jumped multifold. india does pay, if you ask the right audience in the right way.",
+          },
+        ],
+      },
+      {
+        type: 'p',
+        parts: [
+          { text: '2/ the more you f*ck around, the more you find out.', bold: true },
+          {
+            text: ' late june through early july was a pure experimentation sprint i ran across organic and ugc: 100 ideas, 55 selected, 28 executed, 15 gave solid returns, and 6 new heroes came out of it. i doubled down on those 6 heroes through july and august, ran iterations, and scaled them further. they showed up straight in MoM organic revenue, kicking off our strongest sustained run yet: 3 straight weeks at ~3.5-4x our may daily organic revenue, still climbing week over week.',
+          },
+        ],
+      },
+      {
+        type: 'p',
+        parts: [
+          { text: '3/ reach or conversion? pick your primary constraint.', bold: true },
+          {
+            text: " you can't optimize for vanity reach and high-intent conversion at the same time. chase reach first and your funnel leaks; optimize for ICP fit and conversion first, and scale becomes a byproduct of content that actually converts. ignore the gurus on twitter, linkedin, and instagram. pick the things that move your business upwards and tune the engine for that.",
+          },
+        ],
+      },
+      {
+        type: 'p',
+        parts: [
+          { text: 'dec 2026 update:', bold: true },
+          { text: " that engine kept compounding through the rest of the year. over the last three months we've been sustaining " },
+          { text: '160M+ monthly recurring views (503M total, +202.7% vs previous period)', bold: true },
+          { text: ' and ' },
+          { text: '257.3K comments (+312.9%)', bold: true },
+          { text: ', all optimised for conversion rather than vanity reach.' },
+        ],
+      },
+      {
+        type: 'image',
+        src: '/blogs/reach-vs-growth/sideshift-3-month-views.png',
+        alt: '502.9M views (+202.7%) and 257.3K comments (+312.9%) across 3 months',
+        caption: '502.9M views (+202.7%) & 257.3K comments (+312.9%) across 3 months',
+      },
+      {
+        type: 'p',
+        muted: true,
+        parts: [
+          { text: 'want the creator framework behind the top of this funnel? read ' },
+          { text: 'why your ugc videos die', noteId: 'why-your-ugc-videos-die' },
+          { text: ' next.' },
+        ],
+      },
     ],
   },
 }

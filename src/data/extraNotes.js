@@ -1,57 +1,4 @@
-const PORTFOLIO_URL = 'https://priyamtahabilder.in'
-
 export const EXTRA_NOTES = {
-  writing: {
-    id: 'writing',
-    folderId: 'writing',
-    emoji: '✍️',
-    title: 'writing',
-    dateShort: 'Dec 21, 2026',
-    timestamp: 'Updated December 21, 2026',
-    preview: 'essays and case studies across priyam.fyi and priyamtahabilder.in.',
-    blocks: [
-      {
-        type: 'p',
-        parts: [
-          { text: 'essays and case studies split across ' },
-          { text: 'priyam.fyi', noteId: 'why-your-ugc-videos-die' },
-          { text: ' and ' },
-          { text: 'priyamtahabilder.in (blog) ↗', portfolioHash: 'blog' },
-          { text: '.' },
-        ],
-      },
-      { type: 'h2', text: 'published' },
-      {
-        type: 'ul',
-        items: [
-          [
-            {
-              text: 'why your ugc videos die',
-              noteId: 'why-your-ugc-videos-die',
-            },
-            {
-              text: " (dec 2026) - applying eugene schwartz's 4 stages of awareness to short-form ugc, with creator brief splits and examples from oura, cal ai, and perplexity.",
-            },
-          ],
-          [
-            {
-              text: '< ₹10L to ₹1.2Cr+/mo in india: why reach ≠ growth ↗',
-              portfolioHash: 'blog/consumer-distribution-india',
-            },
-            {
-              text: ' (aug 2026, updated dec 2026) - why maximizing reach does not equal maximizing growth, how 100 ideas turned into 6 heroes, and scaling to 200M+ monthly organic views optimised for conversion.',
-            },
-          ],
-        ],
-      },
-      {
-        type: 'p',
-        muted: true,
-        text: 'next up: taste as a moat, hindustani classical music and retention, and no-code internal ai ops.',
-      },
-    ],
-  },
-
   'on-rotation': {
     id: 'on-rotation',
     folderId: 'off-the-clock',
@@ -63,11 +10,7 @@ export const EXTRA_NOTES = {
     blocks: [
       {
         type: 'p',
-        parts: [
-          { text: 'tracks i keep coming back to. if you want to actually play them inside a cassette deck, head to ' },
-          { text: 'priyamtahabilder.in', href: PORTFOLIO_URL },
-          { text: '.' },
-        ],
+        text: 'tracks i keep coming back to.',
       },
       { type: 'h2', text: 'tracks' },
       {

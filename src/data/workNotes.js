@@ -41,8 +41,8 @@ export const WORK_NOTES = {
           },
           { text: ' · ' },
           {
-            text: '< ₹10L to ₹1.2Cr+/mo in india: why reach ≠ growth ↗',
-            portfolioHash: 'blog/consumer-distribution-india',
+            text: '< ₹10L to ₹1.2Cr+/mo in india: why reach ≠ growth',
+            noteId: 'reach-vs-growth',
           },
         ],
       },

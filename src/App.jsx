@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ALL_NOTE_IDS, FOLDERS, NOTES, noteMatchesQuery } from './data/notesData'
 
 const DEFAULT_NOTE_ID = 'start-here'
-const PORTFOLIO_BASE = 'https://priyamtahabilder.in'
 const SPOTIFY_PLAYLIST_BASE = 'https://open.spotify.com/playlist'
 
 function parseHashState() {
@@ -176,11 +175,9 @@ function InlineParts({ parts, onSelectNote }) {
       .filter(Boolean)
       .join(' ')
 
-    const resolvedHref = part.portfolioHash
-      ? `${PORTFOLIO_BASE}/#${part.portfolioHash}`
-      : part.spotifyPlaylistId
-        ? `${SPOTIFY_PLAYLIST_BASE}/${part.spotifyPlaylistId}`
-        : part.href
+    const resolvedHref = part.spotifyPlaylistId
+      ? `${SPOTIFY_PLAYLIST_BASE}/${part.spotifyPlaylistId}`
+      : part.href
     if (resolvedHref) {
       const isExternal = resolvedHref.startsWith('http')
       return (
@@ -817,15 +814,6 @@ export default function App() {
               {isCopied ? <CheckIcon /> : <LinkIcon />}
               <span>{isCopied ? 'Copied' : 'Copy link'}</span>
             </button>
-            <div aria-hidden="true" className="w-px h-3.5 bg-white/[0.1]" />
-            <a
-              href={PORTFOLIO_BASE}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[7px] text-[12px] text-[#EAB308] hover:text-[#FACC15] hover:bg-white/[0.06] transition-colors"
-            >
-              <span>cassette deck ↗</span>
-            </a>
           </div>
         </header>
 
@@ -917,17 +905,6 @@ export default function App() {
                 ))
               )}
 
-              <div className="pt-2 text-center text-[13px] text-[#7D7D82]">
-                want the interactive cassette deck?{' '}
-                <a
-                  href={PORTFOLIO_BASE}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[#EAB308]"
-                >
-                  priyamtahabilder.in ↗
-                </a>
-              </div>
             </main>
           </>
         )}
