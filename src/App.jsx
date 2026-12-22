@@ -438,6 +438,7 @@ export default function App() {
   const [mobileOverlayNoteId, setMobileOverlayNoteId] = useState(initialState.noteId)
   const [mobileView, setMobileView] = useState(initialState.mobileView)
   const [mobileTransition, setMobileTransition] = useState(null)
+  const [mobilePushFromHome, setMobilePushFromHome] = useState(true)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [mobileSearchAnim, setMobileSearchAnim] = useState(null)
   const [suppressSearchSpring, setSuppressSearchSpring] = useState(false)
@@ -538,11 +539,19 @@ export default function App() {
     if (mobileReaderRef.current) mobileReaderRef.current.scrollTop = 0
   }, [])
 
-  const handleMobileHomeScroll = useCallback((event) => {
-    const el = event.currentTarget
-    const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight)
-    homeScrollTopRef.current = Math.min(maxScroll, Math.max(0, el.scrollTop))
-  }, [])
+  const handleMobileHomeScroll = useCallback(
+    (event) => {
+      const el = event.currentTarget
+      const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight)
+      homeScrollTopRef.current = Math.min(maxScroll, Math.max(0, el.scrollTop))
+      if (mobileSearchOpen && !searchQuery.trim()) {
+        setMobileSearchAnim('close')
+        setMobileSearchOpen(false)
+        mobileSearchRef.current?.blur()
+      }
+    },
+    [mobileSearchOpen, searchQuery],
+  )
 
   const scheduleTransitionClear = useCallback(() => {
     if (navTransitionTimerRef.current) clearTimeout(navTransitionTimerRef.current)
@@ -553,7 +562,7 @@ export default function App() {
   }, [])
 
   const commitNoteNavigation = useCallback(
-    (noteId, { pushHistory = true, animateMobile = true } = {}) => {
+    (noteId, { pushHistory = true, animateMobile = true, fromHome = true } = {}) => {
       const isHome = noteId === DEFAULT_NOTE_ID
       const prefersReducedMotion =
         typeof window !== 'undefined' &&
@@ -561,6 +570,7 @@ export default function App() {
       const shouldAnimate = animateMobile && !prefersReducedMotion
       if (!isHome) {
         setMobileOverlayNoteId(noteId)
+        setMobilePushFromHome(fromHome)
       }
       if (shouldAnimate) {
         setMobileTransition(isHome ? 'pop' : 'push')
@@ -606,6 +616,7 @@ export default function App() {
     (noteId, { pushHistory = true, animateMobile = true } = {}) => {
       if (!NOTES[noteId]) return
       const isHome = noteId === DEFAULT_NOTE_ID
+      const fromHome = mobileView === 'home'
       if (!isHome && mobileHomeRef.current) {
         homeScrollTopRef.current = mobileHomeRef.current.scrollTop
       }
@@ -613,24 +624,25 @@ export default function App() {
         cancelAnimationFrame(pendingNavRafRef.current)
         pendingNavRafRef.current = null
       }
-      // If the mobile search pill is open, paint the collapsed 48px circle BEFORE pushState
-      // so iOS Safari's swipe-back snapshot never caches the wide-open search bar.
+      // If the mobile search pill is open, clear query and paint the collapsed 48px circle
+      // BEFORE pushState so Safari's swipe-back snapshot never caches an open or filtered bar.
       if (!isHome && mobileSearchOpen && typeof window !== 'undefined') {
         mobileSearchRef.current?.blur()
         setSuppressSearchSpring(true)
         setMobileSearchAnim(null)
         setMobileSearchOpen(false)
+        setSearchQuery('')
         pendingNavRafRef.current = window.requestAnimationFrame(() => {
           pendingNavRafRef.current = window.requestAnimationFrame(() => {
             pendingNavRafRef.current = null
-            commitNoteNavigation(noteId, { pushHistory, animateMobile })
+            commitNoteNavigation(noteId, { pushHistory, animateMobile, fromHome })
           })
         })
         return
       }
-      commitNoteNavigation(noteId, { pushHistory, animateMobile })
+      commitNoteNavigation(noteId, { pushHistory, animateMobile, fromHome })
     },
-    [commitNoteNavigation, mobileSearchOpen],
+    [commitNoteNavigation, mobileSearchOpen, mobileView],
   )
 
   const openMobileHome = useCallback(() => {
@@ -900,9 +912,18 @@ export default function App() {
               className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4"
             >
               {filteredFolders.length === 0 ? (
-                <p className="text-[13px] text-[#8E8E93] px-2 py-4 text-center">
-                  No matching notes.
-                </p>
+                <div className="px-2 py-5 text-center">
+                  <p className="text-[13px] text-[#8E8E93]">No matching notes.</p>
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="mt-2 text-[12.5px] text-[#EAB308] hover:text-[#FACC15] cursor-pointer"
+                    >
+                      Clear search
+                    </button>
+                  )}
+                </div>
               ) : (
                 filteredFolders.map((folder) => {
                   const isOpen = searchQuery.trim() ? true : openFolders[folder.id]
@@ -1038,9 +1059,18 @@ export default function App() {
               <SidebarIcon />
             </button>
             <div className="flex items-center gap-1.5 pr-2.5 truncate">
-              <span className="text-[#98989D] shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setSidebarOpen(true)
+                  if (activeFolder?.id) {
+                    setOpenFolders((prev) => ({ ...prev, [activeFolder.id]: true }))
+                  }
+                }}
+                className="text-[#98989D] hover:text-[#F5F5F7] transition-colors shrink-0 cursor-pointer"
+              >
                 {activeFolder?.label ?? 'Notes'}
-              </span>
+              </button>
               <span className="text-[#636366] shrink-0">/</span>
               <span className="text-[#F5F5F7] truncate">{activeNote.title}</span>
             </div>
@@ -1072,7 +1102,7 @@ export default function App() {
         <div
           aria-hidden={mobileView === 'note'}
           className={`absolute inset-0 flex flex-col h-full w-full bg-black ${
-            mobileTransition === 'push'
+            mobileTransition === 'push' && mobilePushFromHome
               ? 'pointer-events-none ios-home-push-out'
               : mobileTransition === 'pop'
                 ? 'ios-home-pop-in'
@@ -1135,9 +1165,18 @@ export default function App() {
 
             <div className={isMobileFiltering ? 'space-y-6 pt-2' : 'space-y-6 pt-4'}>
               {mobileHomeFolders.length === 0 ? (
-                <p className="text-[14px] text-[#8E8E93] text-center py-12">
-                  No matching notes.
-                </p>
+                <div className="text-center py-12">
+                  <p className="text-[14px] text-[#8E8E93]">No matching notes.</p>
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="mt-2.5 text-[13.5px] text-[#EAB308] active:text-[#FACC15] cursor-pointer"
+                    >
+                      Clear search
+                    </button>
+                  )}
+                </div>
               ) : (
                 mobileHomeFolders.map((folder) => (
                   <section key={folder.id} className="space-y-2.5">
@@ -1153,23 +1192,39 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => selectNote(note.id)}
-                              className="w-full text-left px-4 py-3.5 active:bg-white/[0.08] transition-colors cursor-pointer"
+                              className="w-full text-left px-4 py-3.5 active:bg-white/[0.08] transition-colors cursor-pointer flex items-center justify-between gap-3"
                             >
-                              <div className="flex items-center gap-2 text-[16px] font-semibold text-[#F5F5F7]">
-                                <span
-                                  aria-hidden="true"
-                                  className="text-[15px] shrink-0"
-                                >
-                                  {note.emoji}
-                                </span>
-                                <span className="truncate">{note.title}</span>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-2 text-[16px] font-semibold text-[#F5F5F7]">
+                                  <span
+                                    aria-hidden="true"
+                                    className="text-[15px] shrink-0"
+                                  >
+                                    {note.emoji}
+                                  </span>
+                                  <span className="truncate">{note.title}</span>
+                                </div>
+                                <div className="flex items-center gap-2 mt-0.5 text-[14px] text-[#98989D] truncate">
+                                  <span className="shrink-0">{note.dateShort}</span>
+                                  <span className="truncate text-[#8E8E93]">
+                                    {note.preview}
+                                  </span>
+                                </div>
                               </div>
-                              <div className="flex items-center gap-2 mt-0.5 text-[14px] text-[#98989D] truncate">
-                                <span className="shrink-0">{note.dateShort}</span>
-                                <span className="truncate text-[#8E8E93]">
-                                  {note.preview}
-                                </span>
-                              </div>
+                              <svg
+                                viewBox="0 0 16 16"
+                                fill="none"
+                                className="w-3.5 h-3.5 text-[#48484A] shrink-0"
+                                aria-hidden="true"
+                              >
+                                <path
+                                  d="M6 3.5L10.5 8L6 12.5"
+                                  stroke="currentColor"
+                                  strokeWidth="1.7"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
                             </button>
                             {hasDivider && (
                               <div
@@ -1316,6 +1371,24 @@ export default function App() {
                 note={NOTES[mobileOverlayNoteId] || activeNote}
                 onSelectNote={selectNote}
               />
+              <div className="w-full max-w-[660px] mx-auto px-5 sm:px-9 -mt-12 pb-[max(6.25rem,calc(env(safe-area-inset-bottom)+4.75rem))]">
+                <div className="border-t border-white/[0.08] pt-5 flex items-center justify-between text-[13.5px]">
+                  <button
+                    type="button"
+                    onClick={openMobileHome}
+                    className="text-[#98989D] active:text-[#F5F5F7] transition-colors cursor-pointer"
+                  >
+                    ← all notes
+                  </button>
+                  <button
+                    type="button"
+                    onClick={copyActiveNoteLink}
+                    className="text-[#EAB308] active:text-[#FACC15] transition-colors cursor-pointer"
+                  >
+                    {isCopied ? '✓ copied' : 'copy link'}
+                  </button>
+                </div>
+              </div>
             </main>
 
             <div
