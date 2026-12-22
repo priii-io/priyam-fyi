@@ -28,6 +28,20 @@
     />
     <meta name="twitter:image" content="https://priyam.fyi/og-image.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      (function () {
+        var ua = navigator.userAgent || '';
+        var platform =
+          (navigator.userAgentData && navigator.userAgentData.platform) ||
+          navigator.platform ||
+          '';
+        var isApple =
+          /Mac|iPhone|iPad|iPod/i.test(platform) ||
+          /iPhone|iPad|iPod|Macintosh/i.test(ua) ||
+          (platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (isApple) document.documentElement.classList.add('platform-apple');
+      })();
+    </script>
   </head>
   <body class="bg-[#1C1C1E] text-[#F5F5F7] antialiased selection:bg-[#EAB308]/30 selection:text-white">
     <div id="root"></div>

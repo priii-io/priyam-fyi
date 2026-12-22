@@ -2,10 +2,16 @@
 
 :root {
   color-scheme: dark;
+  --site-font: "Inter Variable", "Inter", sans-serif;
+  --font-sans: var(--site-font);
   --lg-blur: 5px;
   --lg-tint: 0.25;
   --lg-sat: 200%;
   --lg-rim: 0.10;
+}
+
+html.platform-apple {
+  --site-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter Variable", "Inter", sans-serif;
 }
 
 * {
@@ -21,9 +27,16 @@ body,
   background-color: #1c1c1e;
   color: #f5f5f7;
   overscroll-behavior-y: none;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--site-font);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
 }
 
 @media (max-width: 767px) {
